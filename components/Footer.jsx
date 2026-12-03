@@ -15,7 +15,7 @@ export function Footer() {
           <div
             className="footer__watermark-row"
             key={i}
-            style={{ transform: `translateX(${Math.sin(i * 0.85) * 5}em)` }}
+            style={{ transform: `translateX(${Math.round(Math.sin(i * 0.85) * 500) / 100}em)` }}
           >
             {WATERMARK_ROW}
           </div>

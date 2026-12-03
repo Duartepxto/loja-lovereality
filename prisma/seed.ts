@@ -48,8 +48,27 @@ async function seed() {
           },
         });
         const images = autumnProductImages(product.slug);
-        if (images.length && !await transaction.productImage.count({ where: { productId: row.id } })) {
+        if (!images.length) continue;
+
+        const imageCount = await transaction.productImage.count({ where: { productId: row.id } });
+        if (imageCount === 0) {
           await transaction.productImage.createMany({ data: images.map((image) => ({ ...image, productId: row.id })) });
+        } else if (imageCount === 1) {
+          const [photo] = images;
+          const replaced = await transaction.productImage.updateMany({
+            where: {
+              productId: row.id,
+              url: `/autumn/${product.slug}.webp`,
+              alt: { equals: photo.alt },
+              position: photo.position,
+            },
+            data: { url: photo.url },
+          });
+          if (replaced.count === 1) {
+            await transaction.productImage.createMany({
+              data: images.slice(1).map((image) => ({ ...image, productId: row.id })),
+            });
+          }
         }
       }
     });

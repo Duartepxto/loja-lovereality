@@ -9,6 +9,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { Stagger } from "@/components/Reveal";
 import { autumnHero } from "@/lib/autumn-media";
+import { autumnCollection, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
 
 function ProductGrid({ products, favs, onFav }) {
   return (
@@ -35,7 +36,7 @@ export function Home({ products, collections, favs, onFav }) {
               {t("New Arrivals")}
             </motion.span>
           </h1>
-          <Link className="btn btn--lg btn--outline-cream" href={href("/catalog")}>{t("Shop Now")}</Link>
+          <Link className="btn btn--lg btn--outline-cream" href={href(collection?.slug === autumnCollection ? `/collections/${autumnCollection}` : "/catalog")}>{t("Shop Now")}</Link>
         </div>
       </section>
       <section className="section">
@@ -62,7 +63,7 @@ export function Home({ products, collections, favs, onFav }) {
   );
 }
 
-export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, search, favs, onFav }) {
+export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, search, favs, onFav, intro }) {
   const { t } = useLanguage();
   const [category, setCategory] = useState("");
   const [color, setColor] = useState("");
@@ -79,7 +80,7 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
   return (
     <main className="plp">
       <div className="wrap">
-        <div className="plp__head"><h1>{t(title)}</h1></div>
+        {intro ?? <div className="plp__head"><h1>{t(title)}</h1></div>}
         {search && (
           <form className="catalog-search storefront-search" action={search.action}>
             <label>{t("Search products")}<input type="search" name="q" maxLength={100} defaultValue={search.query} /></label>
@@ -113,21 +114,23 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
 }
 
 export function Product({ p, products, favs, onFav, onAdd }) {
-  const { price, t } = useLanguage();
+  const { href, locale, price, t } = useLanguage();
   const [color, setColor] = useState(p.colors[0]?.code);
   const [size, setSize] = useState(null);
   const sizes = p.variants.filter((variant) => variant.colorCode === color);
   const selected = sizes.find((variant) => variant.size === size);
   const available = p.variants.some((variant) => variant.stock > 0);
   const related = products.filter((item) => item.id !== p.id).slice(0, 4);
+  const look = autumnLooks.find(({ products }) => products.includes(p.id));
+  const galleryLabel = { pt: "Fotografias do produto", en: "Product photos", es: "Fotos del producto" };
 
   return (
     <main className="section" style={{ paddingTop: 28 }}>
       <div className="wrap">
         <div className="pdp">
-          <div className="pdp__gallery">
+          <div className="pdp__gallery" role="region" aria-label={galleryLabel[locale]}>
             {p.images.length > 0
-              ? p.images.map((image, index) => <ProductImage key={image.url + index} product={p} index={index} />)
+              ? p.images.map((image, index) => <ProductImage key={image.url + index} product={p} index={index} priority={index === 0} />)
               : <ProductImage product={p} />}
           </div>
           <div className="pdp__info">
@@ -181,6 +184,7 @@ export function Product({ p, products, favs, onFav, onAdd }) {
               </button>
             </div>
             <p className="pdp__availability">{t("Shipping and returns are simulated in this demo.")}</p>
+            {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}#${look.id}`)}>Lookbook</Link>}
           </div>
         </div>
       </div>
@@ -205,7 +209,7 @@ export function CollectionsPage({ collections }) {
         <div className="collections">
           {collections.map((collection) => (
             <Link className="collection-card" key={collection.slug} href={href("/collections/" + collection.slug)}>
-              {collection.slug === "outono-26"
+              {collection.slug === autumnCollection
                 ? <img className="collection-card__photo" src={autumnHero} alt="" loading="lazy" />
                 : <Placeholder tone={collection.tone} />}
               <span className="collection-card__caption">{collection.name}</span>

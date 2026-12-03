@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { StorefrontView } from "@/components/App";
+import { AutumnCampaign } from "@/components/AutumnCampaign";
+import { autumnCollection } from "@/lib/autumn-campaign";
 import { loadCatalog } from "@/lib/catalog.server";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,7 @@ export default async function CollectionPage({ params }) {
     <StorefrontView
       view="catalog"
       title={collection.name}
+      intro={slug === autumnCollection ? <AutumnCampaign locale={locale} collectionName={collection.name} /> : null}
       products={products.filter((product) => product.collectionSlugs.includes(slug))}
     />
   );

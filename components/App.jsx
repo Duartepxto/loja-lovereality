@@ -171,7 +171,7 @@ export function useCheckoutItems() {
   return useContext(StorefrontContext).items;
 }
 
-export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage }) {
+export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
   const { favs, toggleFav, addToCart } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
@@ -181,5 +181,5 @@ export function StorefrontView({ view, title, products, product, collections, fi
   if (view === "wishlist") {
     return <Collection title="Wishlist" emptyMessage="No saved favorites yet." products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
-  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} {...productActions} />;
+  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
 }
