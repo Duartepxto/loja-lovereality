@@ -144,6 +144,9 @@ export function Header({ light, onNav, onOpenCart, cartCount, favCount, onOpenMe
             <div className="nav__group nav__group--right">
               <div className="nav__icons">
                 <LanguageSelect />
+                <Link className="icon-btn" href={href("/account")} aria-label={t("Account")}>
+                  <Icon.user />
+                </Link>
                 <button
                   className="icon-btn"
                   aria-label={t("Wishlist")}

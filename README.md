@@ -36,4 +36,12 @@ Routes live in `app/[locale]/`. Interface translations are in `lib/messages/`. C
 
 The demo has 23 product types, 69 localized product descriptions and 188 variants. Product types were identified from Nude Project's [FW26 · 03 collection](https://nude-project.com/pt-pt/collections/make-amor-great-again). Product names, descriptions, placeholder imagery, prices and stock are original demonstration data.
 
+## Accounts and team
+
+- Apply the database migrations. Provide a separate MySQL service account with `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the five `auth_*` tables. Configure `AUTH_DATABASE_URL`, `BETTER_AUTH_URL` (the exact browser origin), and a random `BETTER_AUTH_SECRET` with at least 32 characters in `.env.local`.
+- If local MySQL uses `caching_sha2_password` without TLS, set `MYSQL_CACHING_RSA_PUBLIC_KEY` to the server's `public_key.pem` path in both local environment files so a fresh connection works after MySQL restarts. Use verified TLS for remote database connections.
+- Use the **Account** icon to sign up or sign in. Email and password sign-up creates a customer. The local demo supports password sign-in without a transactional email service. Email verification and password reset by email still need that service.
+- On Windows, run `pwsh -File scripts/criar-owner.ps1` from the project directory to create the first owner with a concealed password prompt. Use an email address not registered in the shop. The script uses the local database maintenance credentials and rejects a second owner. The owner can grant admin access to an existing account with a verified email and revoke admin access from the team page.
+- Optional Google sign-in requires a Google web OAuth client. Register `http://127.0.0.1:43192/api/auth/callback/google` for the local preview. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart the app. Use a separate HTTPS origin and matching callback for a future public environment. Sign in with the method used to create the account. Accounts with matching addresses are not linked automatically. [Google setup for Better Auth](https://better-auth.com/docs/authentication/google)
+
 See [project status](LOVEREALITY_STATUS.md) for verified behavior and pending work.

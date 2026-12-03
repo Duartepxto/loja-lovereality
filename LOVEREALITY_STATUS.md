@@ -42,3 +42,10 @@ A atualização de dependências está por executar. As decisões de produto e o
 - A coleção de demonstração Outono 26 contém 23 peças originais, 69 traduções e 188 variantes. Os tipos foram retirados da leitura dos 62 itens da coleção FW26 · 03 em destaque na Nude Project. Cores e lavagens do mesmo tipo foram agrupadas. O seed pode ser repetido e preserva as edições dos registos existentes.
 - O catálogo lê alterações do MySQL em cada pedido. Inclui filtros por categoria e cor, páginas de coleção e fichas com tamanhos reais de demonstração. O carrinho identifica cada artigo pelo SKU. As fotografias de campanha e o painel de administração autenticado ficam pendentes. Prisma Studio permite editar localmente os dados através da conta de manutenção.
 - Passaram a verificação TypeScript, o build e o teste Edge ligado ao MySQL. Foram verificadas as contagens, os filtros, o tamanho único, a variante esgotada, o carrinho ao trocar de idioma, a atualização de preço, o 404 de um artigo em rascunho e a recusa de escrita na base pela conta da loja.
+
+## Contas e permissões
+
+- Implementados registo e login por email e palavra-passe, sessões no MySQL e saída com Better Auth. A conta de serviço de autenticação só tem acesso às tabelas `auth_*`. A conta da loja mantém acesso de leitura ao catálogo.
+- O registo cria clientes. A criação do primeiro owner é feita por um comando local com introdução oculta da palavra-passe. Admin e owner podem abrir a área de gestão. Só o owner pode gerir a equipa e atribuir acesso a contas com email verificado.
+- A configuração Google OAuth está preparada e o botão aparece quando existem credenciais. O teste confirmou o URL de autorização e o callback com configuração fictícia. A autorização real depende de um cliente OAuth no Google Cloud. Contas com endereços iguais não são associadas automaticamente.
+- No Edge passaram os testes de registo, início e fim de sessão, separação de cliente/admin/owner, atribuição só a conta verificada e revogação numa sessão aberta. As contas fictícias de teste foram removidas. A conta real de owner, a verificação e a recuperação por email e o painel de edição de catálogo continuam pendentes.

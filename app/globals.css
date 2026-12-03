@@ -738,6 +738,7 @@ ul { list-style: none; }
   :root { --header-h: 60px; }
   .nav__group--center, .nav__group .nav__link { display: none; }
   .nav__icons .language-select { display: none; }
+  .nav__icons { gap: 8px; }
   .nav { grid-template-columns: auto 1fr auto; }
   .hero { grid-template-columns: 1fr; }
   .hero__panel:nth-child(2) { display: none; }
@@ -761,3 +762,13 @@ ul { list-style: none; }
 .msheet__panel { position: absolute; top: 0; left: 0; height: 100%; width: min(360px, 90vw); background: var(--cream); padding: 26px; overflow-y: auto; }
 .msheet a { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; padding: 10px 0; cursor: pointer; }
 .msheet .language-select { margin-top: 20px; min-height: 42px; }
+
+.account-panel { display: grid; gap: 18px; max-width: 430px; margin-inline: auto; }
+.account-panel h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1.1; }
+.account-form, .account-form label { display: grid; gap: 9px; }
+.account-form { gap: 15px; }
+.account-form input {
+  width: 100%; padding: 11px 12px; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; font: inherit;
+}
+.account-link { justify-self: start; text-align: left; text-decoration: underline; }

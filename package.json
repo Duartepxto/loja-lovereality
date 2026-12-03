@@ -11,11 +11,13 @@
     "typecheck": "tsc --noEmit",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "auth:create-owner": "tsx scripts/create-owner.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
     "dotenv": "18.0.10",
     "framer-motion": "^11.5.4",
     "next": "16.5.0",
