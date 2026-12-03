@@ -1,12 +1,12 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Icon } from "@/components/icons";
-import { Placeholder } from "@/components/Placeholder";
+import { ProductImage } from "@/components/ProductImage";
 
 /* ---- Cart drawer ---- */
 export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
   const { price, t } = useLanguage();
-  const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+  const subtotal = items.reduce((s, it) => s + it.product.priceCents * it.qty, 0);
   const count = items.reduce((s, it) => s + it.qty, 0);
 
   return (
@@ -41,32 +41,32 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
           <>
             <div className="drawer__body">
               {items.map((it) => (
-                <div className="line-item" key={it.key}>
+                <div className="line-item" key={it.sku}>
                   <div className="line-item__media">
-                    <Placeholder tone={it.front.tone} />
+                    <ProductImage product={it.product} />
                   </div>
                   <div>
-                    <div className="line-item__name">{it.name}</div>
+                    <div className="line-item__name">{it.product.name}</div>
                     <div className="line-item__meta">
-                      {price(it.price)} · {t("Size")} {it.size} · {t(it.color)}
+                      {price(it.product.priceCents / 100)} · {t("Size")} {it.variant.size === "ONE" ? t("One size") : it.variant.size} · {it.variant.color.label}
                     </div>
                     <div className="qty">
-                      <button aria-label={t("Decrease quantity")} onClick={() => onQty(it.key, -1)}>−</button>
+                      <button aria-label={t("Decrease quantity")} onClick={() => onQty(it.sku, -1)}>−</button>
                       <span>{it.qty}</span>
-                      <button aria-label={t("Increase quantity")} onClick={() => onQty(it.key, 1)}>+</button>
+                      <button aria-label={t("Increase quantity")} onClick={() => onQty(it.sku, 1)} disabled={it.qty >= it.variant.stock}>+</button>
                     </div>
-                    <button className="line-item__remove" onClick={() => onRemove(it.key)}>
+                    <button className="line-item__remove" onClick={() => onRemove(it.sku)}>
                       {t("Remove")}
                     </button>
                   </div>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>{price(it.price * it.qty)}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{price(it.product.priceCents * it.qty / 100)}</div>
                 </div>
               ))}
             </div>
             <div className="drawer__foot">
               <div className="drawer__total">
                 <span className="label">{t("Subtotal")}</span>
-                <span className="val">{price(subtotal)}</span>
+                <span className="val">{price(subtotal / 100)}</span>
               </div>
               <button className="btn btn--green btn--block btn--lg" disabled>{t("Checkout")}</button>
               <p style={{ fontSize: 12, color: "var(--ink-soft)", textAlign: "center", marginTop: 12 }}>

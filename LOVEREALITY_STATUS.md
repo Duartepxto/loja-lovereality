@@ -35,3 +35,10 @@ A atualização de dependências está por executar. As decisões de produto e o
 - O seletor fica no cabeçalho em desktop e no menu em ecrãs pequenos. Mantém página, parâmetros e âncora ao mudar de idioma. Foram traduzidos os textos da loja e as descrições de demonstração. Os nomes de peças e campanhas mantêm-se.
 - O carrinho e os favoritos passaram para a sessão do separador para manter o conteúdo entre idiomas, navegação e recarregamento. A persistência por conta ficará para a fase da base de dados.
 - A compilação de produção passou. O teste em Edge validou o primeiro acesso, os três idiomas, a troca na página de produto, a preferência guardada, o carrinho, os favoritos, os endereços antigos, o título do catálogo, a abertura de coleção, o menu a 320 px e o HTTP 404 para produto desconhecido e idioma não suportado.
+
+## Dados do catálogo e coleção de outono
+
+- Criada a base local MySQL 8.4 e aplicada a migração inicial Prisma 7.10.1. O modelo inclui produtos, traduções, categorias, coleções, imagens e variantes com SKU, stock e publicação. A loja liga-se com uma conta só de leitura e a manutenção usa uma conta separada.
+- A coleção de demonstração Outono 26 contém 23 peças originais, 69 traduções e 188 variantes. Os tipos foram retirados da leitura dos 62 itens da coleção FW26 · 03 em destaque na Nude Project. Cores e lavagens do mesmo tipo foram agrupadas. O seed pode ser repetido e preserva as edições dos registos existentes.
+- O catálogo lê alterações do MySQL em cada pedido. Inclui filtros por categoria e cor, páginas de coleção e fichas com tamanhos reais de demonstração. O carrinho identifica cada artigo pelo SKU. As fotografias de campanha e o painel de administração autenticado ficam pendentes. Prisma Studio permite editar localmente os dados através da conta de manutenção.
+- Passaram a verificação TypeScript, o build e o teste Edge ligado ao MySQL. Foram verificadas as contagens, os filtros, o tamanho único, a variante esgotada, o carrinho ao trocar de idioma, a atualização de preço, o 404 de um artigo em rascunho e a recusa de escrita na base pela conta da loja.

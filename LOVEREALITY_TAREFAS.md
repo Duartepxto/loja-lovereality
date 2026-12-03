@@ -9,14 +9,14 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] Criar URLs para catálogo, produtos, coleções e favoritos. Testar no Edge a navegação, variantes, favoritos, carrinho, menu móvel, recarregamento e página em falta.
 - [x] Retirar a transição antiga, a newsletter simulada e as promessas comerciais de exemplo.
 - [x] 1. Preparar português, inglês e espanhol com URLs próprias e seletor no computador e no menu móvel. Verificar no Edge a troca de idioma no produto, as traduções, a preferência no endereço inicial e a preservação do carrinho e dos favoritos na sessão.
+- [x] 2. Criar o modelo e a migração de catálogo em MySQL, importar as 23 peças fictícias e ligar a loja. Verificar edição local, catálogo, variantes e proteção contra escrita pela conta da loja.
 
 ## Próximas tarefas
 
 | Nº | Tarefa | Como verificar |
 |---|---|---|
-| 2 | Definir o modelo de dados do catálogo. Confirmar MySQL e Prisma, configurar a base local, criar migrações e dados fictícios. Introduzir TypeScript gradualmente nos módulos novos. | Criar uma base vazia, aplicar migrações, carregar produtos e confirmar que o catálogo os lê. |
 | 3 | Escolher autenticação e implementar permissões de cliente, admin e owner. | Confirmar que um cliente não acede à gestão e que só o owner consegue atribuir e revogar acessos de admin. |
-| 4 | Gerir produtos, imagens, categorias, coleções e stock por variante. Completar pesquisa e filtros da loja. | Criar e editar um produto no admin, encontrá-lo na loja e verificar filtros por tipo, coleção e cor. |
+| 4 | Criar o painel da loja para gerir produtos, imagens, categorias, coleções e stock por variante. O Prisma Studio já permite manutenção local e a loja já filtra por categoria e cor. Acrescentar pesquisa. | Criar e editar um produto com uma conta admin, encontrá-lo na loja e verificar pesquisa e filtros. |
 | 5 | Guardar carrinho, favoritos e moradas opcionais. Preparar gestão de dados da conta. | Recarregar a página, voltar a entrar e verificar que os dados da sessão certa foram recuperados. |
 | 6 | Criar checkout com conta e como convidado, pagamentos sandbox, encomendas e tracking simulado. | Fazer os dois percursos e testar preço, stock, falha de pagamento e acesso privado à encomenda. |
 | 7 | Permitir devoluções parciais e totais e acompanhar o estado. | Devolver um artigo e uma encomenda completa e confirmar os estados no cliente e no admin. |
@@ -25,8 +25,8 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 
 ## Base de dados e proteção
 
-**Estado atual.** Os produtos vêm de dados de exemplo. O carrinho e os favoritos ficam na sessão do browser. A aplicação ainda não tem base de dados ligada, migrações, autenticação ou permissões implementadas.
+**Estado atual.** A loja local lê o catálogo de demonstração em MySQL. As migrações, os dados reproduzíveis e as permissões de leitura da conta da loja estão implementados. O carrinho e os favoritos ficam na sessão do browser. A autenticação e os papéis da aplicação estão por implementar.
 
-**Direção proposta.** MySQL para guardar os dados e Prisma para lhes aceder e gerir alterações ao esquema. Falta confirmar a escolha, versões, alojamento, modelo e ambientes. Para contas e administração falta escolher a solução de autenticação e definir as permissões no servidor.
+**Direção técnica.** A configuração local usa MySQL 8.4 e Prisma 7. Alojamento, contas da aplicação e gestão de sessões continuam em aberto. A edição direta via Prisma Studio fica reservada à manutenção local.
 
 **A implementar e provar.** Acesso à base só a partir do servidor e com permissões limitadas, segredos fora do Git, sessões protegidas, verificação de quem pode consultar ou editar cada recurso, cópias de segurança com teste de recuperação e regras de retenção e gestão de dados. No checkout, o servidor valida preço e stock. Os pagamentos de teste ficam no prestador e a loja não guarda dados completos de cartão. Aplicar e testar cada proteção quando entra a funcionalidade que dela precisa.

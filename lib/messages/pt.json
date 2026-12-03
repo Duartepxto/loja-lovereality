@@ -108,18 +108,10 @@
   "ON MODEL · BALCONY": "EM MODELO · VARANDA",
   "ON MODEL · HARBOUR": "EM MODELO · PORTO",
   "NEW ARRIVALS": "NOVIDADES",
-  "productDescriptions": {
-    "costa-tee": "Uma T-shirt de tecido encorpado para tardes longas de verão.",
-    "marea-pants": "Calças largas de linho com cordão na cintura.",
-    "sole-polo": "Polo de malha aberta e respirável para os dias quentes.",
-    "limone-knit": "Malha curta e canelada, fácil de combinar com outras peças.",
-    "porto-shirt": "Camisa larga de algodão leve com gola aberta.",
-    "duna-shorts": "Calções de comprimento médio em algodão, com pregas e forro.",
-    "bahia-swim": "Calções de banho de secagem rápida, com cordão no mesmo tom.",
-    "verde-hoodie": "Sweatshirt com capuz em algodão espesso, tingida em verde floresta.",
-    "rocha-jeans": "Calças de ganga de perna larga em cru lavado.",
-    "faro-cap": "Boné de algodão lavado com bordado discreto no mesmo tom.",
-    "isla-dress": "Vestido fluido de cetim em tom areia, cortado em viés.",
-    "vela-jacket": "Sobrecamisa de algodão sem forro, com um corte amplo."
-  }
+  "Category": "Categoria",
+  "All categories": "Todas as categorias",
+  "All colours": "Todas as cores",
+  "One size": "Tamanho único",
+  "In stock": "Em stock",
+  "Out of stock": "Esgotado"
 }

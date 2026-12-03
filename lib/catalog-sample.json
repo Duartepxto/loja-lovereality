@@ -1,0 +1,671 @@
+[
+  {
+    "slug": "limiar-bomber",
+    "category": {
+      "slug": "bomber",
+      "names": {
+        "en": "Bomber jacket",
+        "pt": "Casaco bomber",
+        "es": "Cazadora bomber"
+      }
+    },
+    "name": "Limiar Bomber",
+    "priceCents": 12900,
+    "colors": [
+      "forest",
+      "black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A short jacket with a rounded sleeve and ribbed trims.",
+      "pt": "Casaco curto de manga arredondada e acabamentos canelados.",
+      "es": "Cazadora corta de manga redondeada y remates acanalados."
+    },
+    "featured": true
+  },
+  {
+    "slug": "linha-varsity",
+    "category": {
+      "slug": "varsity",
+      "names": {
+        "en": "Varsity jacket",
+        "pt": "Casaco varsity",
+        "es": "Chaqueta varsity"
+      }
+    },
+    "name": "Linha Varsity",
+    "priceCents": 13900,
+    "colors": [
+      "navy",
+      "cream"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A relaxed varsity layer with contrast sleeves and plain snap buttons.",
+      "pt": "Casaco varsity de corte descontraído, com mangas em contraste e molas simples.",
+      "es": "Chaqueta varsity holgada con mangas en contraste y botones a presión."
+    },
+    "featured": false
+  },
+  {
+    "slug": "bruma-puffer",
+    "category": {
+      "slug": "puffer",
+      "names": {
+        "en": "Puffer jacket",
+        "pt": "Casaco acolchoado",
+        "es": "Chaqueta acolchada"
+      }
+    },
+    "name": "Bruma Puffer",
+    "priceCents": 15900,
+    "colors": [
+      "olive",
+      "black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A quilted layer with a high collar and room for knitwear underneath.",
+      "pt": "Casaco acolchoado de gola alta, com espaço para usar uma malha por baixo.",
+      "es": "Chaqueta acolchada de cuello alto con espacio para llevar punto debajo."
+    },
+    "featured": true
+  },
+  {
+    "slug": "sombra-jacket",
+    "category": {
+      "slug": "leather-jackets",
+      "names": {
+        "en": "Leather-style jacket",
+        "pt": "Casaco efeito pele",
+        "es": "Chaqueta efecto piel"
+      }
+    },
+    "name": "Sombra Jacket",
+    "priceCents": 17900,
+    "colors": [
+      "black",
+      "clay"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A straight-cut jacket with a smooth finish and a concealed zip.",
+      "pt": "Casaco de corte reto, acabamento liso e fecho oculto.",
+      "es": "Chaqueta de corte recto, acabado liso y cremallera oculta."
+    },
+    "featured": false
+  },
+  {
+    "slug": "prumo-blazer",
+    "category": {
+      "slug": "blazers",
+      "names": {
+        "en": "Blazer",
+        "pt": "Blazer",
+        "es": "Bléiser"
+      }
+    },
+    "name": "Prumo Blazer",
+    "priceCents": 14900,
+    "colors": [
+      "navy",
+      "black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A single-breasted blazer with a soft shoulder and two patch pockets.",
+      "pt": "Blazer de trespasse simples, ombro suave e dois bolsos aplicados.",
+      "es": "Bléiser de botonadura sencilla, hombros suaves y dos bolsillos de parche."
+    },
+    "featured": false
+  },
+  {
+    "slug": "abrigo-hoodie",
+    "category": {
+      "slug": "hoodies",
+      "names": {
+        "en": "Pullover hoodie",
+        "pt": "Sweatshirt com capuz",
+        "es": "Sudadera con capucha"
+      }
+    },
+    "name": "Abrigo Hoodie",
+    "priceCents": 7900,
+    "colors": [
+      "forest",
+      "cream"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A pullover hoodie with an oversized hood and a roomy front pocket.",
+      "pt": "Sweatshirt com capuz amplo e bolso frontal espaçoso.",
+      "es": "Sudadera con capucha amplia y bolsillo delantero espacioso."
+    },
+    "featured": false
+  },
+  {
+    "slug": "passagem-zip",
+    "category": {
+      "slug": "zip-hoodies",
+      "names": {
+        "en": "Zip hoodie",
+        "pt": "Sweatshirt com capuz e fecho",
+        "es": "Sudadera con capucha y cremallera"
+      }
+    },
+    "name": "Passagem Zip Hoodie",
+    "priceCents": 8900,
+    "colors": [
+      "clay",
+      "black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A full-zip hoodie with dropped shoulders and a double-layer hood.",
+      "pt": "Sweatshirt com fecho integral, ombros descaídos e capuz de duas camadas.",
+      "es": "Sudadera con cremallera completa, hombros caídos y capucha de doble capa."
+    },
+    "featured": false
+  },
+  {
+    "slug": "serra-knit",
+    "category": {
+      "slug": "knitwear",
+      "names": {
+        "en": "Knit sweater",
+        "pt": "Camisola de malha",
+        "es": "Jersey de punto"
+      }
+    },
+    "name": "Serra Knit",
+    "priceCents": 8900,
+    "colors": [
+      "cream",
+      "olive"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A textured knit with a high crew neck and wide ribbed cuffs.",
+      "pt": "Camisola de malha texturada, com gola redonda subida e punhos canelados largos.",
+      "es": "Jersey de punto texturizado con cuello redondo alto y puños anchos."
+    },
+    "featured": true
+  },
+  {
+    "slug": "dobra-long-sleeve",
+    "category": {
+      "slug": "long-sleeves",
+      "names": {
+        "en": "Long-sleeve T-shirt",
+        "pt": "T-shirt de manga comprida",
+        "es": "Camiseta de manga larga"
+      }
+    },
+    "name": "Dobra Long Sleeve",
+    "priceCents": 3900,
+    "colors": [
+      "navy",
+      "cream"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A straight long sleeve with a wide cuff and a subtle seam detail.",
+      "pt": "T-shirt de manga comprida de corte reto, com punho largo e costura discreta.",
+      "es": "Camiseta de manga larga de corte recto, con puño ancho y costura discreta."
+    },
+    "featured": false
+  },
+  {
+    "slug": "traco-tee",
+    "category": {
+      "slug": "t-shirts",
+      "names": {
+        "en": "T-shirt",
+        "pt": "T-shirt",
+        "es": "Camiseta"
+      }
+    },
+    "name": "Traço Tee",
+    "priceCents": 3500,
+    "colors": [
+      "cream",
+      "black"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "An everyday T-shirt with a boxy silhouette and a small tone-on-tone detail.",
+      "pt": "T-shirt de corte quadrado para o dia a dia, com um pequeno detalhe tom sobre tom.",
+      "es": "Camiseta de corte cuadrado para diario, con un pequeño detalle tono sobre tono."
+    },
+    "featured": false
+  },
+  {
+    "slug": "campo-rugby",
+    "category": {
+      "slug": "rugby-polos",
+      "names": {
+        "en": "Rugby polo",
+        "pt": "Polo de râguebi",
+        "es": "Polo de rugby"
+      }
+    },
+    "name": "Campo Rugby Polo",
+    "priceCents": 6900,
+    "colors": [
+      "navy",
+      "forest"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A long-sleeve polo with a contrast collar and a concealed placket.",
+      "pt": "Polo de manga comprida, com gola em contraste e botões ocultos.",
+      "es": "Polo de manga larga, con cuello en contraste y botones ocultos."
+    },
+    "featured": false
+  },
+  {
+    "slug": "norte-shirt",
+    "category": {
+      "slug": "shirts",
+      "names": {
+        "en": "Shirt",
+        "pt": "Camisa",
+        "es": "Camisa"
+      }
+    },
+    "name": "Norte Shirt",
+    "priceCents": 6500,
+    "colors": [
+      "cream",
+      "navy"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A relaxed button-up shirt with a square hem for easy layering.",
+      "pt": "Camisa de corte amplo e bainha reta, pensada para usar em camadas.",
+      "es": "Camisa holgada de bajo recto, pensada para vestir a capas."
+    },
+    "featured": false
+  },
+  {
+    "slug": "cume-quarter-zip",
+    "category": {
+      "slug": "quarter-zips",
+      "names": {
+        "en": "Quarter-zip",
+        "pt": "Camisola com fecho curto",
+        "es": "Sudadera con cremallera corta"
+      }
+    },
+    "name": "Cume Quarter-Zip",
+    "priceCents": 8500,
+    "colors": [
+      "olive",
+      "cream"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "A stand-collar pullover with a short zip and an easy fit.",
+      "pt": "Camisola de gola subida com fecho curto e corte confortável.",
+      "es": "Sudadera de cuello alto con cremallera corta y corte cómodo."
+    },
+    "featured": false
+  },
+  {
+    "slug": "margem-sweatpants",
+    "category": {
+      "slug": "sweatpants",
+      "names": {
+        "en": "Sweatpants",
+        "pt": "Calças de fato de treino",
+        "es": "Pantalón de chándal de felpa"
+      }
+    },
+    "name": "Margem Sweatpants",
+    "priceCents": 6500,
+    "colors": [
+      "black",
+      "cream"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "Soft straight-leg sweatpants with a drawcord and side pockets.",
+      "pt": "Calças de fato de treino macias, de perna reta, com cordão e bolsos laterais.",
+      "es": "Pantalón de chándal suave de pierna recta, con cordón y bolsillos laterales."
+    },
+    "featured": false
+  },
+  {
+    "slug": "risco-trousers",
+    "category": {
+      "slug": "tailored-trousers",
+      "names": {
+        "en": "Tailored trousers",
+        "pt": "Calças de alfaiataria",
+        "es": "Pantalón de vestir"
+      }
+    },
+    "name": "Risco Trousers",
+    "priceCents": 8900,
+    "colors": [
+      "navy",
+      "black"
+    ],
+    "sizes": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "descriptions": {
+      "en": "Straight trousers with a front pleat and a clean waistband.",
+      "pt": "Calças retas com prega à frente e cintura lisa.",
+      "es": "Pantalón recto con pinza delantera y cintura lisa."
+    },
+    "featured": false
+  },
+  {
+    "slug": "lastro-jeans",
+    "category": {
+      "slug": "jeans",
+      "names": {
+        "en": "Jeans",
+        "pt": "Calças de ganga",
+        "es": "Vaqueros"
+      }
+    },
+    "name": "Lastro Jeans",
+    "priceCents": 8900,
+    "colors": [
+      "navy",
+      "black"
+    ],
+    "sizes": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "descriptions": {
+      "en": "Wide-leg jeans with a quiet wash and a traditional five-pocket shape.",
+      "pt": "Calças de ganga de perna larga, lavagem discreta e cinco bolsos.",
+      "es": "Vaqueros de pierna ancha, lavado discreto y cinco bolsillos."
+    },
+    "featured": true
+  },
+  {
+    "slug": "pista-track-pants",
+    "category": {
+      "slug": "track-pants",
+      "names": {
+        "en": "Tracksuit trousers",
+        "pt": "Calças desportivas",
+        "es": "Pantalón deportivo"
+      }
+    },
+    "name": "Pista Track Pants",
+    "priceCents": 7500,
+    "colors": [
+      "forest",
+      "navy"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "Lightweight track trousers with a straight leg and adjustable hems.",
+      "pt": "Calças desportivas leves, com perna reta e bainhas ajustáveis.",
+      "es": "Pantalón deportivo ligero, de pierna recta y bajos ajustables."
+    },
+    "featured": false
+  },
+  {
+    "slug": "ponto-cap",
+    "category": {
+      "slug": "caps",
+      "names": {
+        "en": "Cap",
+        "pt": "Boné",
+        "es": "Gorra"
+      }
+    },
+    "name": "Ponto Cap",
+    "priceCents": 2900,
+    "colors": [
+      "black",
+      "clay"
+    ],
+    "sizes": [
+      "ONE"
+    ],
+    "descriptions": {
+      "en": "A six-panel cap with a curved brim and an adjustable strap.",
+      "pt": "Boné de seis painéis, com pala curva e tira ajustável.",
+      "es": "Gorra de seis paneles, con visera curva y tira ajustable."
+    },
+    "featured": false
+  },
+  {
+    "slug": "vento-earflap-cap",
+    "category": {
+      "slug": "earflap-caps",
+      "names": {
+        "en": "Earflap cap",
+        "pt": "Boné com proteção de orelhas",
+        "es": "Gorra con orejeras"
+      }
+    },
+    "name": "Vento Earflap Cap",
+    "priceCents": 3900,
+    "colors": [
+      "olive",
+      "navy"
+    ],
+    "sizes": [
+      "ONE"
+    ],
+    "descriptions": {
+      "en": "A cold-weather cap with soft fold-down ear panels.",
+      "pt": "Boné para dias frios, com abas macias que cobrem as orelhas.",
+      "es": "Gorra para días fríos con orejeras suaves abatibles."
+    },
+    "featured": false
+  },
+  {
+    "slug": "trama-socks",
+    "category": {
+      "slug": "socks",
+      "names": {
+        "en": "Socks",
+        "pt": "Meias",
+        "es": "Calcetines"
+      }
+    },
+    "name": "Trama Socks",
+    "priceCents": 1600,
+    "colors": [
+      "cream",
+      "forest"
+    ],
+    "sizes": [
+      "36-40",
+      "41-45"
+    ],
+    "descriptions": {
+      "en": "Two pairs of simple ribbed crew socks with cushioned soles.",
+      "pt": "Dois pares de meias caneladas de cano médio e sola almofadada.",
+      "es": "Dos pares de calcetines acanalados de media caña y planta acolchada."
+    },
+    "featured": false
+  },
+  {
+    "slug": "arco-bag",
+    "category": {
+      "slug": "bags",
+      "names": {
+        "en": "Bag",
+        "pt": "Mala",
+        "es": "Bolso"
+      }
+    },
+    "name": "Arco Bag",
+    "priceCents": 7900,
+    "colors": [
+      "clay",
+      "black"
+    ],
+    "sizes": [
+      "ONE"
+    ],
+    "descriptions": {
+      "en": "A compact curved shoulder bag with an adjustable strap and zip top.",
+      "pt": "Mala de ombro compacta e curva, com alça ajustável e fecho no topo.",
+      "es": "Bolso de hombro compacto y curvo, con correa ajustable y cremallera superior."
+    },
+    "featured": false
+  },
+  {
+    "slug": "base-boxers",
+    "category": {
+      "slug": "boxers",
+      "names": {
+        "en": "Boxers",
+        "pt": "Boxers",
+        "es": "Bóxers"
+      }
+    },
+    "name": "Base Boxer Set",
+    "priceCents": 2400,
+    "colors": [
+      "navy",
+      "black"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "descriptions": {
+      "en": "Two everyday boxer briefs with a soft waistband.",
+      "pt": "Dois boxers para o dia a dia, com cintura elástica suave.",
+      "es": "Dos bóxers para diario con una cintura elástica suave."
+    },
+    "featured": false
+  },
+  {
+    "slug": "elo-charm",
+    "category": {
+      "slug": "charms",
+      "names": {
+        "en": "Bag charm",
+        "pt": "Pingente para mala",
+        "es": "Colgante para bolso"
+      }
+    },
+    "name": "Elo Bag Charm",
+    "priceCents": 1900,
+    "colors": [
+      "forest",
+      "clay"
+    ],
+    "sizes": [
+      "ONE"
+    ],
+    "descriptions": {
+      "en": "A small woven loop with a clasp for a bag or keys.",
+      "pt": "Pequeno laço entrançado com mosquetão para uma mala ou chaves.",
+      "es": "Pequeño lazo trenzado con mosquetón para bolso o llaves."
+    },
+    "featured": false
+  }
+]

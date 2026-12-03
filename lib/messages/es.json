@@ -108,18 +108,10 @@
   "ON MODEL · BALCONY": "EN MODELO · BALCÓN",
   "ON MODEL · HARBOUR": "EN MODELO · PUERTO",
   "NEW ARRIVALS": "NOVEDADES",
-  "productDescriptions": {
-    "costa-tee": "Camiseta de tejido grueso para largas tardes de verano.",
-    "marea-pants": "Pantalón ancho de lino con cordón en la cintura.",
-    "sole-polo": "Polo de punto abierto y transpirable para los días calurosos.",
-    "limone-knit": "Prenda de punto corta y acanalada, fácil de combinar con otras prendas.",
-    "porto-shirt": "Camisa holgada de algodón ligero con cuello abierto.",
-    "duna-shorts": "Pantalón corto de algodón de largo medio, con pinzas y forro.",
-    "bahia-swim": "Bañador de secado rápido con cordón a tono.",
-    "verde-hoodie": "Sudadera con capucha de algodón grueso, teñida en verde bosque.",
-    "rocha-jeans": "Vaqueros de pierna ancha en crudo lavado.",
-    "faro-cap": "Gorra de algodón lavado con un bordado discreto a tono.",
-    "isla-dress": "Vestido fluido de satén en tono arena, cortado al bies.",
-    "vela-jacket": "Sobrecamisa de algodón sin forro, de corte amplio."
-  }
+  "Category": "Categoría",
+  "All categories": "Todas las categorías",
+  "All colours": "Todos los colores",
+  "One size": "Talla única",
+  "In stock": "En stock",
+  "Out of stock": "Agotado"
 }

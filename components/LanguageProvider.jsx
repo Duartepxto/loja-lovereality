@@ -11,11 +11,10 @@ export function LanguageProvider({ locale, language, messages, children }) {
     currency: "EUR",
   });
   const t = (message) => Object.hasOwn(messages, message) ? messages[message] : message;
-  const description = (product) => messages.productDescriptions?.[product.id] ?? product.blurb;
 
   return (
     <LanguageContext.Provider value={{
-      locale, t, description, href: (path) => localePath(locale, path),
+      locale, t, href: (path) => localePath(locale, path),
       price: (amount) => currency.format(amount),
     }}>
       {children}

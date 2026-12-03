@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client"
+  output = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique @db.VarChar(100)
+  names    Json
+  products Product[]
+}
+
+model Collection {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique @db.VarChar(100)
+  names    Json
+  tone     String    @db.VarChar(32)
+  products Product[]
+}
+
+model Product {
+  id           Int                  @id @default(autoincrement())
+  slug         String               @unique @db.VarChar(100)
+  category     Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId   Int
+  collections  Collection[]
+  translations ProductTranslation[]
+  variants     ProductVariant[]
+  images       ProductImage[]
+  priceCents   Int                  @db.UnsignedInt
+  status       ProductStatus        @default(DRAFT)
+  featured     Boolean              @default(false)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([status, categoryId])
+}
+
+model ProductTranslation {
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   Int
+  locale      String  @db.VarChar(5)
+  name        String  @db.VarChar(160)
+  description String  @db.Text
+
+  @@id([productId, locale])
+}
+
+model Color {
+  code     String           @id @db.VarChar(32)
+  names    Json
+  hex      String           @db.Char(7)
+  variants ProductVariant[]
+}
+
+model ProductVariant {
+  id          Int     @id @default(autoincrement())
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   Int
+  sku         String  @unique @db.VarChar(150)
+  color       Color   @relation(fields: [colorCode], references: [code], onDelete: Restrict)
+  colorCode   String  @db.VarChar(32)
+  size        String  @db.VarChar(20)
+  stock       Int     @default(0) @db.UnsignedInt
+  active      Boolean @default(true)
+  position    Int     @default(0) @db.UnsignedInt
+
+  @@unique([productId, colorCode, size])
+  @@index([productId, active, position])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int
+  url       String  @db.VarChar(2048)
+  alt       Json
+  position  Int     @default(0) @db.UnsignedInt
+
+  @@index([productId, position])
+}

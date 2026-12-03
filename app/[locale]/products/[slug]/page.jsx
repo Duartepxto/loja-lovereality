@@ -1,29 +1,20 @@
 import { notFound } from "next/navigation";
 import { StorefrontView } from "@/components/App";
-import { getProduct } from "@/lib/catalog";
-import { PRODUCTS } from "@/lib/data";
-import { getMessages } from "@/lib/dictionaries";
+import { loadCatalog, getStoreProduct } from "@/lib/catalog.server";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: product.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
-  const product = getProduct(slug);
-  if (!product) return {};
-  return {
-    title: product.name,
-    description: getMessages(locale).productDescriptions?.[product.id] ?? product.blurb,
-  };
+  const product = await getStoreProduct(locale, slug);
+  return product ? { title: product.name, description: product.blurb } : {};
 }
 
 export default async function ProductPage({ params }) {
-  const { slug } = await params;
-  const product = getProduct(slug);
+  const { locale, slug } = await params;
+  const product = await getStoreProduct(locale, slug);
   if (!product) notFound();
+  const { products } = await loadCatalog(locale);
 
-  return <StorefrontView view="product" product={product} />;
+  return <StorefrontView view="product" product={product} products={products} />;
 }
