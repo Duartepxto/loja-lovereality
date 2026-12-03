@@ -56,3 +56,12 @@ A atualização de dependências está por executar. As decisões de produto e o
 - O formulário recusa gravar se o valor mudou desde que a edição começou. A loja lê as alterações no MySQL e mostra de imediato o preço e a disponibilidade atualizados quando a página é consultada.
 - Passaram o typecheck, o build, a revisão local 21st e os testes Edge com ecrã móvel, pesquisa por SKU, preço, stock a zero, valores inválidos, conflito de edição e revogação de permissões num formulário aberto. O produto e as contas de teste foram removidos.
 - A criação de produtos, os restantes campos e a conta real de owner continuam pendentes.
+
+## Demonstração de compra e devolução
+
+- O painel passou a criar produtos em rascunho, gerir traduções, variantes, imagens, categorias e coleções e publicar ou arquivar. A pesquisa da loja encontra produtos publicados por texto ou SKU.
+- Carrinho, favoritos e moradas opcionais de cliente são guardados no MySQL. Foram acrescentados exportação privada de dados e registo de pedidos de eliminação. Os pedidos de eliminação esperam tratamento operacional.
+- O simulador local aprova, recusa ou cancela o pagamento sem cobrar. Preço, envio simulado e disponibilidade são verificados no servidor, e o stock só é debitado numa aprovação. Clientes com conta têm histórico. Convidados guardam o endereço privado da encomenda no browser. A administração regista envio, código de acompanhamento, entrega, devolução e reembolso simulados.
+- Aplicada a migração de contas, encomendas e devoluções. Passaram testes unitários, verificação TypeScript, build e testes Edge com publicação, pesquisa traduzida, conta, convidado, pagamento recusado, stock, acesso privado, entrega e devolução parcial. A recuperação de backup foi testada numa base descartável, onde foram confirmados os 23 produtos e três registos de migração do projeto.
+- O teste de concorrência confirmou que um cancelamento não altera o stock, que duas compras simultâneas vendem a última unidade apenas uma vez e que repetir o pedido aprovado não duplica a encomenda.
+- [Campanha Outono 26](docs/autumn-media.md): imagem de campanha e quatro fotografias de produto geradas. As restantes peças usam imagens de substituição.

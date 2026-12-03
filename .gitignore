@@ -11,3 +11,4 @@ npm-debug.log*
 /generated/
 /next-env.d.ts
 *.tsbuildinfo
+/.backups/

@@ -13,17 +13,19 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 3. Implementar autenticação local por email e palavra-passe e permissões de cliente, admin e owner. Verificar criação de conta, login, saída, atribuição e revogação de acessos. Preparar o fluxo Google.
 - [ ] 3a. Criar a conta de owner do proprietário e configurar as credenciais Google OAuth. Validar o login Google com uma conta de teste e escolher o serviço de email para verificação e recuperação de palavra-passe.
 - [x] 4a. Criar o painel para pesquisar catálogo e editar preço e stock por variante. Verificar leitura na loja, validação, edições concorrentes e acesso de owner e admin.
+- [x] 4b. Criar produtos e variantes, editar traduções e imagens, gerir categorias e coleções e publicar. Acrescentar pesquisa na loja nos três idiomas.
+- [x] 5. Persistir carrinho e favoritos de cliente, importar a sessão de convidado ao entrar, gerir moradas guardadas por escolha do cliente, exportar dados e registar pedidos de eliminação.
+- [x] 6. Checkout de demonstração por conta e convidado, com simulador local, encomendas, acompanhamento e gestão de expedição.
+- [x] 7. Devoluções parciais e totais por artigo, acompanhamento e reembolso simulado na administração.
+- [x] 8a. Aplicar a base neutra com apontamento verde, campanha inicial de Outono 26 e fotografias para quatro peças em destaque.
+- [x] 9a. Verificar no Edge os percursos de demonstração e o isolamento de dados. Executar testes automatizados, build e recuperação da base local.
 
 ## Próximas tarefas
 
 | Nº | Tarefa | Como verificar |
 |---|---|---|
-| 4b | Expandir o editor para criar produtos e variantes, editar traduções e imagens, gerir categorias e coleções e alterar o estado de publicação. Acrescentar pesquisa na loja. | Criar e publicar um produto com uma conta admin, encontrá-lo pelo catálogo da loja e verificar imagens, traduções e variantes. |
-| 5 | Guardar carrinho, favoritos e moradas opcionais. Preparar gestão de dados da conta. | Recarregar a página, voltar a entrar e verificar que os dados da sessão certa foram recuperados. |
-| 6 | Criar checkout com conta e como convidado, pagamentos sandbox, encomendas e tracking simulado. | Fazer os dois percursos e testar preço, stock, falha de pagamento e acesso privado à encomenda. |
-| 7 | Permitir devoluções parciais e totais e acompanhar o estado. | Devolver um artigo e uma encomenda completa e confirmar os estados no cliente e no admin. |
-| 8 | Aplicar a direção visual neutra com apontamentos de cor desde as primeiras páginas. Consolidar a coleção de outono, imagens, cartões com amostras de cor e animações subtis conforme os fluxos amadurecem. | Comparar a prévia em desktop e móvel e confirmar legibilidade, navegação por teclado e movimento reduzido. |
-| 9 | Rever privacidade, segurança e qualidade da demonstração. | Validar permissões e isolamento de dados, testar recuperação, rever os fluxos completos e registar limitações da demo. |
+| 8b | Fotografar as 19 peças restantes e preparar imagens separadas por cor quando houver referências visuais aprovadas. | Conferir consistência entre imagens, variantes e campanha. |
+| 9b | Decidir alojamento, configurar email transacional, definir retenção e tratamento dos pedidos de eliminação, e fazer revisão final antes da publicação. | Validar restauro e controlo de acessos no ambiente final e comprovar o fluxo de email com contas de teste. |
 
 ## Base de dados e proteção
 
@@ -31,4 +33,4 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 
 **Direção técnica.** A configuração local usa MySQL 8.4, Prisma 7 e Better Auth. O alojamento, as credenciais Google e o serviço de email continuam em aberto. A edição direta via Prisma Studio fica reservada à manutenção local.
 
-**A implementar e provar.** Acesso à base só a partir do servidor e com permissões limitadas, segredos fora do Git, sessões protegidas, verificação de quem pode consultar ou editar cada recurso, cópias de segurança com teste de recuperação e regras de retenção e gestão de dados. No checkout, o servidor valida preço e stock. Os pagamentos de teste ficam no prestador e a loja não guarda dados completos de cartão. Aplicar e testar cada proteção quando entra a funcionalidade que dela precisa.
+**Demonstração atual.** As ligações de catálogo, autenticação, editor e operações usam contas MySQL com permissões distintas. O checkout valida preço e stock no servidor e usa um simulador local, sem pedir dados de cartão. O endereço privado da encomenda de convidado dá acesso ao acompanhamento e à devolução. O pedido de eliminação fica registado para análise. Retenção, alojamento e processos operacionais continuam pendentes para uso público.

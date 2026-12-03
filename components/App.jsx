@@ -2,7 +2,7 @@
 /* ============================================================
    LoveReality — shared storefront state
    ============================================================ */
-import { createContext, useContext, useState, useRef } from "react";
+import { createContext, useContext, useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
@@ -13,17 +13,23 @@ import { Toast } from "@/components/Toast";
 import { Home, Collection, Product, CollectionsPage } from "@/components/Pages";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSessionState } from "@/lib/useSessionState";
+import { changeCustomerShop } from "@/lib/customer-shop.actions";
 
 const StorefrontContext = createContext(null);
 
-export default function App({ children, products, categories, collections }) {
+export default function App({ children, products, categories, collections, accountState }) {
   const router = useRouter();
   const pathname = usePathname();
   const { href, t } = useLanguage();
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cart, setCart] = useSessionState("lovereality-cart-v2", []);
-  const [favoriteIds, setFavoriteIds] = useSessionState("lovereality-favorites-v1", []);
+  const [guestCart, setCart, cartLoaded] = useSessionState("lovereality-cart-v2", []);
+  const [guestFavorites, setFavoriteIds, favoritesLoaded] = useSessionState("lovereality-favorites-v1", []);
+  const [customerShop, setCustomerShop] = useState(accountState);
+  const shopQueue = useRef(Promise.resolve());
+  const mergedGuest = useRef(false);
+  const cart = customerShop?.cart ?? guestCart;
+  const favoriteIds = customerShop?.favorites ?? guestFavorites;
   const favs = new Set(favoriteIds);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -42,6 +48,36 @@ export default function App({ children, products, categories, collections }) {
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   };
 
+  const changeAccountShop = (change) => {
+    const result = shopQueue.current.then(async () => {
+      try {
+        const updated = await changeCustomerShop(change);
+        if (updated) {
+          setCustomerShop(updated);
+          return true;
+        }
+      } catch {
+        // The last confirmed server state is kept if a write fails.
+      }
+      flash(t("Could not save the change. Try again."));
+      return false;
+    });
+    shopQueue.current = result.then(() => undefined);
+    return result;
+  };
+
+  useEffect(() => {
+    if (!accountState || !cartLoaded || !favoritesLoaded || mergedGuest.current) return;
+    mergedGuest.current = true;
+    if (!guestCart.length && !guestFavorites.length) return;
+    changeAccountShop({ kind: "merge", cart: guestCart, favorites: guestFavorites }).then((saved) => {
+      if (saved) {
+        setCart([]);
+        setFavoriteIds([]);
+      }
+    });
+  }, [accountState, cartLoaded, favoritesLoaded, guestCart, guestFavorites]);
+
   const navigate = (destination) => {
     setMenuOpen(false);
     if (destination === "home") router.push(href());
@@ -52,12 +88,20 @@ export default function App({ children, products, categories, collections }) {
   };
 
   const toggleFav = (id) => {
+    if (customerShop) {
+      void changeAccountShop({ kind: "favorite", slug: id });
+      return;
+    }
     setFavoriteIds((previous) => previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]);
   };
 
-  const addToCart = (sku) => {
+  const addToCart = async (sku) => {
     const match = variants.get(sku);
     if (!match || match.variant.stock === 0) return;
+    if (customerShop) {
+      if (await changeAccountShop({ kind: "quantity", sku, difference: 1 })) setCartOpen(true);
+      return;
+    }
     setCart((previous) => {
       const existing = previous.find((item) => item?.sku === sku);
       if (existing) return previous.map((item) =>
@@ -70,6 +114,10 @@ export default function App({ children, products, categories, collections }) {
   };
 
   const changeQty = (sku, difference) => {
+    if (customerShop) {
+      void changeAccountShop({ kind: "quantity", sku, difference });
+      return;
+    }
     const available = variants.get(sku)?.variant.stock ?? 0;
     setCart((previous) =>
       previous.flatMap((item) => {
@@ -79,12 +127,15 @@ export default function App({ children, products, categories, collections }) {
       })
     );
   };
-  const removeItem = (sku) => setCart((previous) => previous.filter((item) => item?.sku !== sku));
+  const removeItem = (sku) => {
+    if (customerShop) void changeAccountShop({ kind: "quantity", sku, difference: "remove" });
+    else setCart((previous) => previous.filter((item) => item?.sku !== sku));
+  };
 
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
 
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items }}>
       <Marquee />
       <Header
         light={pathname === href()}
@@ -116,7 +167,11 @@ export default function App({ children, products, categories, collections }) {
   );
 }
 
-export function StorefrontView({ view, title, products, product, collections, filterable }) {
+export function useCheckoutItems() {
+  return useContext(StorefrontContext).items;
+}
+
+export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage }) {
   const { favs, toggleFav, addToCart } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
@@ -126,5 +181,5 @@ export function StorefrontView({ view, title, products, product, collections, fi
   if (view === "wishlist") {
     return <Collection title="Wishlist" emptyMessage="No saved favorites yet." products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
-  return <Collection key={title} title={title} products={products} filterable={filterable} {...productActions} />;
+  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} {...productActions} />;
 }

@@ -31,6 +31,8 @@ export default async function AccountPage({ params, searchParams }) {
               <h1>{t("Account")}</h1>
               <p>{session.user.name}</p>
               <p>{session.user.email}</p>
+              <Link className="account-link" href={localePath(locale, "/account/data")}>{t("Addresses and data")}</Link>
+              <Link className="account-link" href={localePath(locale, "/account/orders")}>{t("Order history")}</Link>
               {canManageStore(session.user.role) && (
                 <Link className="account-link" href={localePath(locale, "/admin")}>{t("Store management")}</Link>
               )}

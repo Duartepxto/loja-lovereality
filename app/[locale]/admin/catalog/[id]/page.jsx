@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogNumberForm } from "@/components/CatalogNumberForm";
-import { requireCatalogAccess, catalogProductName, catalogStatusLabel } from "@/lib/catalog-editor.server";
+import { CatalogForm } from "@/components/CatalogForm";
+import { CatalogProductFields } from "@/components/CatalogProductFields";
+import { requireCatalogAccess, catalogProductName, catalogStatusLabel, listCatalogGroupings } from "@/lib/catalog-editor.server";
 import { localizedName } from "@/lib/catalog.server";
 import { translate } from "@/lib/dictionaries";
-import { localePath } from "@/lib/locales.mjs";
+import { localePath, locales } from "@/lib/locales.mjs";
 import { savePrice, saveStock } from "../actions";
+import { addVariant, saveImage, saveProduct, savePublication, setVariantActive } from "../details-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -14,23 +17,37 @@ export async function generateMetadata({ params }) {
   return { title: translate(locale, "Edit product"), robots: { index: false, follow: false } };
 }
 
+function ImageFields({ locale, image }) {
+  const t = (message) => translate(locale, message);
+  return (
+    <>
+      <label>{t("Image URL")}<input name="url" required maxLength={2048} defaultValue={image?.url} /></label>
+      <label>{t("Position")}<input name="position" type="number" min={0} max={999999} required defaultValue={image?.position ?? 0} /></label>
+      {locales.map(({ code, label }) => (
+        <label key={code}>{t("Alternative text")} · {label}<input required maxLength={240} name={"alt-" + code} defaultValue={image?.alt?.[code]} /></label>
+      ))}
+    </>
+  );
+}
+
 export default async function EditProductPage({ params }) {
   const { locale, id } = await params;
   const database = await requireCatalogAccess(locale);
   const t = (message) => translate(locale, message);
   if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) notFound();
 
-  const product = database ? await database.product.findUnique({
+  const [product, groupings, colors] = database ? await Promise.all([database.product.findUnique({
     where: { id: Number(id) },
     select: {
-      id: true, slug: true, priceCents: true, status: true,
-      translations: { select: { locale: true, name: true } },
+      id: true, slug: true, priceCents: true, status: true, categoryId: true, featured: true,
+      translations: true, collections: { select: { id: true } },
+      images: { orderBy: [{ position: "asc" }, { id: "asc" }] },
       variants: {
         orderBy: [{ position: "asc" }, { id: "asc" }],
         select: { id: true, sku: true, size: true, stock: true, active: true, color: { select: { code: true, names: true } } },
       },
     },
-  }) : null;
+  }), listCatalogGroupings(database), database.color.findMany({ orderBy: { code: "asc" } })]) : [null, null, []];
   if (database && !product) notFound();
 
   return (
@@ -49,7 +66,53 @@ export default async function EditProductPage({ params }) {
             <div className="catalog-admin-price">
               <CatalogNumberForm action={savePrice.bind(null, product.id)} amount={product.priceCents} field="price" />
             </div>
+            <details className="catalog-details-section">
+              <summary>{t("Product information")}</summary>
+              <CatalogForm action={saveProduct.bind(null, locale, product.id)}>
+                <CatalogProductFields locale={locale} product={product} {...groupings} />
+              </CatalogForm>
+            </details>
+            <details className="catalog-details-section">
+              <summary>{t("Publication")}</summary>
+              <CatalogForm action={savePublication.bind(null, product.id)}>
+                <label>
+                  {t("Publication status")}
+                  <select name="status" aria-label={t("Publication status")} defaultValue={product.status}>
+                    {["DRAFT", "PUBLISHED", "ARCHIVED"].map((item) => <option key={item} value={item}>{t(catalogStatusLabel(item))}</option>)}
+                  </select>
+                </label>
+              </CatalogForm>
+            </details>
+            <details className="catalog-details-section">
+              <summary>{t("Images")}</summary>
+              <details><summary>{t("Add image")}</summary>
+                <CatalogForm action={saveImage.bind(null, product.id, null)} submitLabel="Add image">
+                  <ImageFields locale={locale} />
+                </CatalogForm>
+              </details>
+              {product.images.map((image) => (
+                <details key={image.id}><summary>{localizedName(image.alt, locale, String(image.position))}</summary>
+                  <CatalogForm action={saveImage.bind(null, product.id, image.id)} removeLabel="Remove image">
+                    <ImageFields locale={locale} image={image} />
+                  </CatalogForm>
+                </details>
+              ))}
+            </details>
             <h2>{t("Stock by variant")}</h2>
+            <details className="catalog-details-section">
+              <summary>{t("Add variant")}</summary>
+              <CatalogForm action={addVariant.bind(null, product.id)} submitLabel="Add variant">
+                <label>SKU<input required name="sku" maxLength={150} /></label>
+                <label>{t("Size")}<input required name="size" maxLength={20} /></label>
+                <label>{t("Colour")}
+                  <select name="color" aria-label={t("Colour")} required>
+                    {colors.map((color) => (
+                      <option key={color.code} value={color.code}>{localizedName(color.names, locale, color.code)}</option>
+                    ))}
+                  </select>
+                </label>
+              </CatalogForm>
+            </details>
             {product.variants.length ? (
               <ul className="catalog-admin-variants">
                 {product.variants.map((variant) => {
@@ -60,6 +123,9 @@ export default async function EditProductPage({ params }) {
                       <div>
                         <strong>{color} · {size}</strong>
                         <p>{variant.sku}{variant.active ? "" : " · " + t("Inactive")}</p>
+                        <CatalogForm action={setVariantActive.bind(null, product.id, variant.id)} submitLabel={variant.active ? "Deactivate variant" : "Activate variant"}>
+                          <input type="hidden" name="active" value={variant.active ? "false" : "true"} />
+                        </CatalogForm>
                       </div>
                       <CatalogNumberForm
                         action={saveStock.bind(null, product.id, variant.id)}

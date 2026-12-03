@@ -1,24 +1,42 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Icon } from "@/components/icons";
 import { ProductImage } from "@/components/ProductImage";
+import Link from "next/link";
 
 /* ---- Cart drawer ---- */
 export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
-  const { price, t } = useLanguage();
+  const { price, t, href } = useLanguage();
   const subtotal = items.reduce((s, it) => s + it.product.priceCents * it.qty, 0);
   const count = items.reduce((s, it) => s + it.qty, 0);
+  const closeButton = useRef(null);
+  const closeAction = useRef(onClose);
+  closeAction.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = document.activeElement;
+    closeButton.current?.focus();
+    const escape = (event) => {
+      if (event.key === "Escape") closeAction.current();
+    };
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      if (previousFocus instanceof HTMLElement && document.contains(previousFocus)) previousFocus.focus();
+    };
+  }, [open]);
 
   return (
-    <div className={`drawer ${open ? "open" : ""}`}>
+    <div className={`drawer ${open ? "open" : ""}`} inert={!open}>
       <div className="drawer__scrim" onClick={onClose}></div>
-      <aside className="drawer__panel">
+      <aside className="drawer__panel" role="dialog" aria-label={t("Cart")}>
         <div className="drawer__head">
           <h3>
             {t("Cart")}{" "}
             {count > 0 && <span style={{ color: "var(--ink-soft)", fontWeight: 400 }}>· {count}</span>}
           </h3>
-          <button className="icon-btn" onClick={onClose} aria-label={t("Close")}>
+          <button ref={closeButton} className="icon-btn" onClick={onClose} aria-label={t("Close")}>
             <Icon.close />
           </button>
         </div>
@@ -68,10 +86,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
                 <span className="label">{t("Subtotal")}</span>
                 <span className="val">{price(subtotal / 100)}</span>
               </div>
-              <button className="btn btn--green btn--block btn--lg" disabled>{t("Checkout")}</button>
-              <p style={{ fontSize: 12, color: "var(--ink-soft)", textAlign: "center", marginTop: 12 }}>
-                {t("Checkout is not available in this demo.")}
-              </p>
+              <Link className="btn btn--green btn--block btn--lg" href={href("/checkout")} onClick={onClose}>{t("Checkout")}</Link>
             </div>
           </>
         )}

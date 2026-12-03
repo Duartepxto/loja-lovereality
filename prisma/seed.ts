@@ -1,6 +1,7 @@
 import { config } from "dotenv";
 import { createDatabase } from "../lib/database";
 import { collection, demoProducts, palette } from "../lib/catalog-fixtures";
+import { autumnProductImages } from "../lib/autumn-media";
 
 config({ path: ".env.database.local", quiet: true });
 
@@ -26,7 +27,7 @@ async function seed() {
           create: product.category,
           update: {},
         });
-        await transaction.product.upsert({
+        const row = await transaction.product.upsert({
           where: { slug: product.slug },
           update: {},
           create: {
@@ -46,6 +47,10 @@ async function seed() {
             },
           },
         });
+        const images = autumnProductImages(product.slug);
+        if (images.length && !await transaction.productImage.count({ where: { productId: row.id } })) {
+          await transaction.productImage.createMany({ data: images.map((image) => ({ ...image, productId: row.id })) });
+        }
       }
     });
     console.log("Demo catalog ready: " + demoProducts.length + " product types.");

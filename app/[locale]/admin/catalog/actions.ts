@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { canManageStore } from "@/lib/auth-rules";
-import { getSession } from "@/lib/auth.server";
 import { getCatalogEditor } from "@/lib/catalog-editor.server";
+import { requireStaffWrite } from "@/lib/staff-write.server";
 
 type Result = { message: string; savedValue?: number };
 const maxUnsignedInt = 4294967295;
@@ -28,8 +27,7 @@ async function saveCatalogNumber(
   variantId: number | null,
   form: FormData,
 ): Promise<Result> {
-  const session = await getSession();
-  if (!session || !canManageStore(session.user.role)) return { message: "You cannot edit the catalog." };
+  if (!await requireStaffWrite()) return { message: "You cannot edit the catalog." };
 
   const database = getCatalogEditor();
   if (!database) return { message: "Catalog editing is unavailable." };

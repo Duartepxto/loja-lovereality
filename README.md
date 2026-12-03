@@ -1,6 +1,6 @@
 # LoveReality
 
-Clothing storefront demo built with Next.js, React, MySQL and Prisma. The Autumn 26 collection contains original sample products and uses placeholders until the campaign images are ready.
+Clothing storefront demo built with Next.js, React, MySQL and Prisma. Autumn 26 includes an original generated campaign image and product photos for four highlighted items. Other products use placeholders.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Development and production builds use Webpack to keep the existing PostCSS pipel
 - `/pt/products/traco-tee` opens a product directly.
 - `/pt/wishlist` shows saved items.
 
-Cart and favorites use browser session storage, so they survive a reload and language changes in the same tab. Checkout is disabled in this demo.
+Guest cart and favorites use browser session storage. Signed-in customers keep cart, favorites and any addresses they choose to save in MySQL. At sign-in, guest favorites are combined with account favorites and duplicate cart variants keep the larger quantity. Checkout uses the local simulator.
 
 Routes live in `app/[locale]/`. Interface translations are in `lib/messages/`. Catalog translations, variants, stock and images come from MySQL when configured.
 
@@ -46,7 +46,19 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 
 ## Catalog editor
 
-- Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the dedicated editor account. Grant it `SELECT` on `Product`, `ProductTranslation`, `ProductVariant`, and `Color`, plus `UPDATE (priceCents, updatedAt)` on `Product` and `UPDATE (stock)` on `ProductVariant`.
-- Sign in as owner or admin, then open **Store management → Manage catalog**. Find a product by name or variant SKU. Each price or stock field has its own save button. The storefront reads the new value after the save. If someone has already changed that field, reload before editing again.
+- Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the editor account. It needs `SELECT` on the catalog tables, `INSERT` on products and variants, `UPDATE (priceCents, updatedAt, categoryId, featured, status)` on `Product`, and `UPDATE (stock, active)` on `ProductVariant`. Grant `SELECT, INSERT, UPDATE` on `Category`, `Collection`, and `ProductTranslation`, `SELECT, INSERT, DELETE` on `_CollectionToProduct`, and `SELECT, INSERT, UPDATE, DELETE` on `ProductImage`. The catalog editor needs no access to authentication or customer tables.
+- Sign in as owner or admin, then open **Store management → Manage catalog**. Search by name or SKU. New products start as drafts. Set the translated details, category, price and an active variant before publishing. Position controls image order. Use an HTTPS image URL or a path to an image already under `public/`.
+
+## Orders, returns and account data
+
+- Set `COMMERCE_DATABASE_URL` in `.env.local` and apply the commerce migration. Give the service account `SELECT` on `Product`, `ProductVariant` and `ProductTranslation`, `UPDATE (stock)` on `ProductVariant`, and `SELECT, INSERT, UPDATE, DELETE` on `CustomerFavorite`, `CustomerCartLine`, `CustomerAddress` and `PrivacyRequest`. Give it `SELECT, INSERT, UPDATE` on `StoreOrder`, `StoreOrderItem`, `OrderReturn` and `OrderReturnItem`. It needs no direct access to authentication tables.
+- The checkout simulator offers approved, declined and cancelled payments and collects no payment details. The server validates current prices and stock and reduces stock only for approved orders. Demo delivery covers mainland Portugal, Madeira, the Azores, Spain, France, Germany, Italy, the Netherlands, the UK and the US. Shipping prices are simulated.
+- Guests should save the private confirmation URL. The app does not send order emails yet. Registered customers use their order history. Staff can mark an approved order shipped with a demonstration tracking code and then delivered. Customers can request partial or full item returns within the simulated 30-day window. Staff can record receipt, decline or simulate an item refund. The simulator does not restock returned items automatically.
+- Account settings let customers opt in to saving addresses, download their data and file a deletion request. A request is recorded for review and does not erase the account automatically. Public launch still requires transactional email, hosting, production policies, data retention and operational privacy decisions.
+
+## Verification and local backups
+
+- Run `npm test`, `npm run typecheck` and `npm run build`. The GitHub workflow runs these checks without project secrets.
+- On Windows, run `pwsh -File scripts/backup-local.ps1 -MySqlDump <path-to-mysqldump.exe>`. The backup is written to the ignored `.backups/` directory and can contain account and order data. Keep it private and restore to a fresh database for recovery testing. Database users and application secrets must be configured separately.
 
 See [project status](LOVEREALITY_STATUS.md) for verified behavior and pending work.

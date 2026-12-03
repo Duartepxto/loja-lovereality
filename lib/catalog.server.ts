@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createDatabase } from "./database";
 import { collection, demoProducts } from "./catalog-fixtures";
+import { autumnProductImages } from "./autumn-media";
 
 type ProductRow = {
   slug: string;
@@ -73,7 +74,7 @@ export const loadCatalog = cache(async (locale: string) => {
   const demoRows = demoProducts.map((item) => ({
     ...item,
     collections: [collection],
-    images: [],
+    images: autumnProductImages(item.slug),
     translations: Object.entries(item.descriptions).map(([locale, description]) => ({
       locale, name: item.name, description,
     })),

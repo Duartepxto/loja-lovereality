@@ -26,6 +26,7 @@ export default async function AdminPage({ params }) {
           <h1>{t("Store management")}</h1>
           <p>{t(session.user.role === "OWNER" ? "Store owner" : "Administrator")}</p>
           <Link className="account-link" href={localePath(locale, "/admin/catalog")}>{t("Manage catalog")}</Link>
+          <Link className="account-link" href={localePath(locale, "/admin/orders")}>{t("Manage orders")}</Link>
           {session.user.role === "OWNER" && (
             <Link className="account-link" href={localePath(locale, "/admin/team")}>{t("Manage team")}</Link>
           )}

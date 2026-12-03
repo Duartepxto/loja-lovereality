@@ -44,3 +44,11 @@ const statusLabels = {
 export function catalogStatusLabel(status: keyof typeof statusLabels) {
   return statusLabels[status];
 }
+
+export async function listCatalogGroupings(database: NonNullable<ReturnType<typeof getCatalogEditor>>) {
+  const [categories, collections] = await Promise.all([
+    database.category.findMany({ orderBy: { slug: "asc" } }),
+    database.collection.findMany({ orderBy: { slug: "asc" } }),
+  ]);
+  return { categories, collections };
+}

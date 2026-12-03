@@ -8,6 +8,7 @@ import { Placeholder } from "@/components/Placeholder";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { Stagger } from "@/components/Reveal";
+import { autumnHero } from "@/lib/autumn-media";
 
 function ProductGrid({ products, favs, onFav }) {
   return (
@@ -25,9 +26,8 @@ export function Home({ products, collections, favs, onFav }) {
   const featured = products.filter((product) => product.featured).slice(0, 4);
   return (
     <main>
-      <section className="hero ready">
-        <div className="hero__panel"><Placeholder tone={collection?.tone ?? "olive"} /></div>
-        <div className="hero__panel"><Placeholder tone="clay" /></div>
+      <section className="hero hero--autumn">
+        <img className="hero__campaign" src={autumnHero} alt="" width="1536" height="1024" fetchPriority="high" />
         <div className="hero__overlay">
           {collection && <span className="eyebrow">{collection.name}</span>}
           <h1 className="hero__title">
@@ -62,7 +62,7 @@ export function Home({ products, collections, favs, onFav }) {
   );
 }
 
-export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, favs, onFav }) {
+export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, search, favs, onFav }) {
   const { t } = useLanguage();
   const [category, setCategory] = useState("");
   const [color, setColor] = useState("");
@@ -80,6 +80,12 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
     <main className="plp">
       <div className="wrap">
         <div className="plp__head"><h1>{t(title)}</h1></div>
+        {search && (
+          <form className="catalog-search storefront-search" action={search.action}>
+            <label>{t("Search products")}<input type="search" name="q" maxLength={100} defaultValue={search.query} /></label>
+            <button className="btn btn--outline">{t("Search")}</button>
+          </form>
+        )}
         {products.length > 0 && (
           <div className="plp__filters">
             {filterable && categories.size > 1 && (
@@ -174,7 +180,7 @@ export function Product({ p, products, favs, onFav, onAdd }) {
                 {t("Add to Cart")} — {price(p.priceCents / 100)}
               </button>
             </div>
-            <p className="pdp__availability">{t("Shipping and returns are not available in this demo.")}</p>
+            <p className="pdp__availability">{t("Shipping and returns are simulated in this demo.")}</p>
           </div>
         </div>
       </div>
@@ -199,7 +205,9 @@ export function CollectionsPage({ collections }) {
         <div className="collections">
           {collections.map((collection) => (
             <Link className="collection-card" key={collection.slug} href={href("/collections/" + collection.slug)}>
-              <Placeholder tone={collection.tone} />
+              {collection.slug === "outono-26"
+                ? <img className="collection-card__photo" src={autumnHero} alt="" loading="lazy" />
+                : <Placeholder tone={collection.tone} />}
               <span className="collection-card__caption">{collection.name}</span>
             </Link>
           ))}

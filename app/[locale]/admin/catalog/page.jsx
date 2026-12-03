@@ -41,6 +41,10 @@ export default async function CatalogAdminPage({ params, searchParams }) {
         <h1>{t("Manage catalog")}</h1>
         {database ? (
           <>
+            <div className="catalog-admin-buttons">
+              <Link className="btn btn--outline" href={localePath(locale, "/admin/catalog/new")}>{t("New product")}</Link>
+              <Link className="account-link" href={localePath(locale, "/admin/catalog/groups")}>{t("Categories and collections")}</Link>
+            </div>
             <form className="catalog-search">
               <label>
                 {t("Product name or SKU")}
