@@ -180,6 +180,18 @@ ul { list-style: none; }
 .nav__link:hover::after, .nav__link.is-active::after { left: 0; right: 0; }
 
 .nav__icons { display: flex; align-items: center; gap: 16px; }
+.language-select {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  min-height: 34px;
+  padding: 3px 6px;
+}
+.language-select option { color: var(--ink); background: var(--cream); }
+.language-select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .icon-btn {
   width: 30px; height: 30px;
   display: grid; place-items: center;
@@ -513,7 +525,7 @@ ul { list-style: none; }
 .collection-card { position: relative; aspect-ratio: 3/4.4; overflow: hidden; cursor: pointer; }
 .collection-card .ph { position: absolute; inset: 0; transition: transform 1.2s var(--ease); }
 .collection-card:hover .ph { transform: scale(1.05); }
-.collection-card figcaption {
+.collection-card figcaption, .collection-card__caption {
   position: absolute; left: 18px; bottom: 20px; z-index: 3;
   font-family: var(--font-display); font-weight: 700;
   font-size: clamp(16px, 1.4vw, 23px); color: var(--cream); letter-spacing: -0.02em;
@@ -654,28 +666,13 @@ ul { list-style: none; }
 .qty span { font-size: 13px; min-width: 14px; text-align: center; }
 .line-item__remove { font-size: 12px; color: var(--ink-soft); text-decoration: underline; margin-top: 10px; text-align: left; }
 .drawer__foot { padding: 18px 24px 24px; border-top: 1px solid var(--line-soft); }
-.ship-bar { margin-bottom: 16px; }
-.ship-bar p { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; }
-.ship-bar__track { height: 4px; background: var(--cream-3); border-radius: 999px; overflow: hidden; }
-.ship-bar__fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.5s var(--ease); }
 .drawer__total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
 .drawer__total .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
 .drawer__total .val { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
 
 /* ============================================================
-   Newsletter + footer
+   Footer
    ============================================================ */
-.news { background: var(--green); color: var(--cream); padding-block: clamp(56px, 8vw, 100px); }
-.news__inner { max-width: 720px; }
-.news h2 { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 48px); font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; margin-bottom: 14px; }
-.news p { opacity: 0.85; margin-bottom: 28px; max-width: 46ch; }
-.news__form { display: flex; gap: 10px; max-width: 460px; flex-wrap: wrap; }
-.news__form input { flex: 1; min-width: 220px; background: transparent; border: 1.5px solid rgba(244,238,225,0.4); color: var(--cream); padding: 15px 18px; border-radius: 999px; font-size: 14px; font-family: inherit; transition: border-color 0.3s; }
-.news__form input::placeholder { color: rgba(244,238,225,0.6); }
-.news__form input:focus { outline: none; border-color: var(--cream); }
-.news__form .btn { background: var(--cream); color: var(--green-deep); }
-.news__form .btn::before { background: var(--ink); }
-.news__form .btn:hover { color: var(--cream); }
 
 .footer { position: relative; overflow: hidden; background: var(--ink); color: var(--cream); padding-block: clamp(50px, 6vw, 80px) 36px; }
 .footer__watermark {
@@ -720,37 +717,6 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   Page transition overlay
-   ============================================================ */
-.transition {
-  position: fixed; inset: 0; z-index: 200;
-  background: var(--green);
-  display: grid; place-items: center;
-}
-.transition__lines {
-  position: absolute; inset: 0;
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(244, 238, 225, 0.09) 0px 1.5px,
-    transparent 2px 40px
-  );
-  background-position: 0 0;
-  animation: transition-lines-sweep 0.45s linear infinite;
-  pointer-events: none;
-}
-@keyframes transition-lines-sweep {
-  from { background-position: 0 0; }
-  to { background-position: 57px 0; }
-}
-.transition__mark {
-  font-family: var(--font-display); font-weight: 800; color: var(--cream);
-  font-size: clamp(34px, 6vw, 80px); letter-spacing: -0.03em;
-  display: flex; gap: 0.02em;
-}
-.transition__mark .t-letter { display: inline-block; }
-.transition__bar { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--cream); }
-
-/* ============================================================
    Responsive
    ============================================================ */
 @media (max-width: 1100px) {
@@ -763,6 +729,7 @@ ul { list-style: none; }
 @media (max-width: 860px) {
   :root { --header-h: 60px; }
   .nav__group--center, .nav__group .nav__link { display: none; }
+  .nav__icons .language-select { display: none; }
   .nav { grid-template-columns: auto 1fr auto; }
   .hero { grid-template-columns: 1fr; }
   .hero__panel:nth-child(2) { display: none; }
@@ -785,3 +752,4 @@ ul { list-style: none; }
 .msheet__scrim { position: absolute; inset: 0; background: rgba(20,20,16,0.3); }
 .msheet__panel { position: absolute; top: 0; left: 0; height: 100%; width: min(360px, 90vw); background: var(--cream); padding: 26px; overflow-y: auto; }
 .msheet a { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; padding: 10px 0; cursor: pointer; }
+.msheet .language-select { margin-top: 20px; min-height: 42px; }

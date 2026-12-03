@@ -1,28 +1,30 @@
 "use client";
 /* ============================================================
-   LoveReality — app shell, routing, page transition
+   LoveReality — shared storefront state
    ============================================================ */
-import { useState, useRef, useCallback } from "react";
+import { createContext, useContext, useState, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
 import { MobileSheet } from "@/components/MobileSheet";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Transition } from "@/components/Transition";
 import { Toast } from "@/components/Toast";
-import { Home, Collection, Product, Simple } from "@/components/Pages";
+import { Home, Collection, Product, CollectionsPage } from "@/components/Pages";
+import { useLanguage } from "@/components/LanguageProvider";
+import { useSessionState } from "@/lib/useSessionState";
 
-function prettify(s) {
-  return s.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
-}
+const StorefrontContext = createContext(null);
 
-export default function App() {
-  const [route, setRoute] = useState({ view: "home", title: "Home", product: null });
-  const [phase, setPhase] = useState(null); // null | 'cover' | 'uncover'
+export default function App({ children }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { href, t } = useLanguage();
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [items, setItems] = useState([]);
-  const [favs, setFavs] = useState(new Set());
+  const [items, setItems] = useSessionState("lovereality-cart-v1", []);
+  const [favoriteIds, setFavoriteIds] = useSessionState("lovereality-favorites-v1", []);
+  const favs = new Set(favoriteIds);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
@@ -32,44 +34,19 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   };
 
-  /* page transition wrapper */
-  const transitionTo = useCallback((apply) => {
+  const navigate = (destination) => {
     setMenuOpen(false);
-    setPhase("cover");
-    setTimeout(() => {
-      apply();
-      window.scrollTo(0, 0);
-      setPhase("uncover");
-      setTimeout(() => setPhase(null), 640);
-    }, 540);
-  }, []);
+    if (destination === "home") router.push(href());
+    else if (destination === "collections") router.push(href("/collections"));
+    else if (destination === "wishlist") router.push(href("/wishlist"));
+    else if (destination === "shop") router.push(href("/catalog"));
+    else router.push(href("/catalog/" + destination));
+  };
 
-  const navigate = useCallback(
-    (to, label) => {
-      transitionTo(() => {
-        if (to === "home") setRoute({ view: "home", title: "Home", product: null });
-        else if (to === "members") setRoute({ view: "simple", title: "Members", product: null });
-        else if (to === "stores") setRoute({ view: "simple", title: "Stores", product: null });
-        else if (to === "collections") setRoute({ view: "collection", title: "Collections", product: null });
-        else setRoute({ view: "collection", title: label || prettify(to), product: null });
-      });
-    },
-    [transitionTo]
-  );
-
-  const openProduct = useCallback(
-    (p) => {
-      transitionTo(() => setRoute({ view: "product", title: p.name, product: p }));
-    },
-    [transitionTo]
-  );
+  const openProduct = (product) => router.push(href("/products/" + product.id));
 
   const toggleFav = (id) => {
-    setFavs((prev) => {
-      const n = new Set(prev);
-      n.has(id) ? n.delete(id) : n.add(id);
-      return n;
-    });
+    setFavoriteIds((previous) => previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]);
   };
 
   const addToCart = (p, size = "M", color, buyNow) => {
@@ -81,7 +58,7 @@ export default function App() {
       return [...prev, { key, id: p.id, name: p.name, price: p.price, size, color: col, front: p.front, qty: 1 }];
     });
     setCartOpen(true);
-    if (!buyNow) flash(`${p.name} added to cart`);
+    if (!buyNow) flash(t("{product} added to cart").replace("{product}", p.name));
   };
 
   const changeQty = (key, d) => {
@@ -96,13 +73,12 @@ export default function App() {
   const removeItem = (key) => setItems((prev) => prev.filter((it) => it.key !== key));
 
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
-  const light = route.view === "home";
 
   return (
-    <>
+    <StorefrontContext.Provider value={{ navigate, openProduct, favs, toggleFav, addToCart }}>
       <Marquee />
       <Header
-        light={light}
+        light={pathname === href()}
         onNav={navigate}
         onOpenCart={() => setCartOpen(true)}
         onOpenMenu={() => setMenuOpen(true)}
@@ -110,30 +86,9 @@ export default function App() {
         favCount={favs.size}
       />
 
-      <div key={route.view + route.title}>
-        {route.view === "home" && (
-          <Home onNav={navigate} onOpenProduct={openProduct} favs={favs} onFav={toggleFav} onAdd={addToCart} />
-        )}
-        {route.view === "collection" && (
-          <Collection title={route.title} onOpenProduct={openProduct} favs={favs} onFav={toggleFav} onAdd={addToCart} />
-        )}
-        {route.view === "product" && (
-          <Product p={route.product} onOpenProduct={openProduct} favs={favs} onFav={toggleFav} onAdd={addToCart} />
-        )}
-        {route.view === "simple" && (
-          <Simple
-            title={route.title}
-            onNav={navigate}
-            body={
-              route.title === "Members"
-                ? "Early access to drops, members-only pieces, free shipping and the occasional letter from the coast. Membership is free — it's just better in here."
-                : "Find us in Porto, Lisboa, Madrid and Barcelona. Come in for the clothes, stay for the espresso. New spaces opening through SS26."
-            }
-          />
-        )}
-      </div>
+      {children}
 
-      <Footer onNav={navigate} />
+      <Footer />
 
       <CartDrawer
         open={cartOpen}
@@ -145,8 +100,20 @@ export default function App() {
       />
       <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} onNav={navigate} />
 
-      <Transition phase={phase} />
       <Toast msg={toast} />
-    </>
+    </StorefrontContext.Provider>
   );
+}
+
+export function StorefrontView({ view, title, products, product }) {
+  const { navigate, openProduct, favs, toggleFav, addToCart } = useContext(StorefrontContext);
+  const productActions = { onOpenProduct: openProduct, favs, onFav: toggleFav, onAdd: addToCart };
+
+  if (view === "home") return <Home onNav={navigate} {...productActions} />;
+  if (view === "collections") return <CollectionsPage />;
+  if (view === "product") return <Product key={product.id} p={product} {...productActions} />;
+  if (view === "wishlist") {
+    return <Collection title="Wishlist" emptyMessage="No saved favorites yet." products={products.filter((item) => favs.has(item.id))} {...productActions} />;
+  }
+  return <Collection key={title} title={title} products={products} {...productActions} />;
 }

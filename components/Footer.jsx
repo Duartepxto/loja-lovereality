@@ -1,11 +1,13 @@
 "use client";
-import { FOOTER } from "@/lib/data";
+import { useLanguage } from "@/components/LanguageProvider";
+import Link from "next/link";
 
 const WATERMARK_ROW = Array.from({ length: 18 }, () => "LoveReality®").join("   ");
 const WATERMARK_ROWS = 50;
 
 /* ---- Footer ---- */
-export function Footer({ onNav }) {
+export function Footer() {
+  const { href, t } = useLanguage();
   return (
     <footer className="footer">
       <div className="footer__watermark" aria-hidden="true">
@@ -25,24 +27,19 @@ export function Footer({ onNav }) {
             <div className="footer__brand">
               LoveReality®
               <span className="tag">
-                Clothing for people who romanticise the ordinary. Made slow, worn often, near the sea.
+                {t("Clothing storefront demo.")}
               </span>
             </div>
           </div>
-          {FOOTER.map((c) => (
-            <div className="footer__col" key={c.head}>
-              <h5>{c.head}</h5>
-              {c.links.map((l) => (
-                <a key={l} onClick={() => onNav("new-arrivals", l)}>
-                  {l}
-                </a>
-              ))}
-            </div>
-          ))}
+          <nav className="footer__col" aria-label={t("Footer")}>
+            <h5>{t("Explore")}</h5>
+            <Link href={href("/catalog")}>{t("Shop")}</Link>
+            <Link href={href("/collections")}>{t("Collections")}</Link>
+          </nav>
         </div>
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} LoveReality® — All rights reserved.</span>
-          <span>Made on the coast · EUR €</span>
+          <span>© {new Date().getFullYear()} LoveReality® — {t("All rights reserved.")}</span>
+          <span>EUR €</span>
         </div>
       </div>
     </footer>

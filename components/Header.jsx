@@ -1,4 +1,7 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
+import Link from "next/link";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { useState, useEffect, useRef } from "react";
 import { SHOP_MENU, NEWIN_MENU, COLLECTIONS } from "@/lib/data";
 import { Icon } from "@/components/icons";
@@ -6,6 +9,7 @@ import { Placeholder } from "@/components/Placeholder";
 
 /* ---- Mega-menu panel ---- */
 function MegaMenu({ menu, open, onLink }) {
+  const { t } = useLanguage();
   if (!menu) return null;
   return (
     <div className={`megamenu ${open ? "open" : ""}`}>
@@ -19,12 +23,12 @@ function MegaMenu({ menu, open, onLink }) {
         </div>
         {menu.cols.map((col) => (
           <div className="megamenu__col" key={col.head}>
-            <h4>{col.head}</h4>
+            <h4>{t(col.head)}</h4>
             <div className="megamenu__list">
               {col.links.map((l) => (
                 <a key={l.label} onClick={() => onLink(l.to, l.label)}>
-                  {l.label}
-                  {l.tag && <span className="tag">{l.tag}</span>}
+                  {t(l.label)}
+                  {l.tag && <span className="tag">{t(l.tag)}</span>}
                 </a>
               ))}
             </div>
@@ -32,7 +36,7 @@ function MegaMenu({ menu, open, onLink }) {
         ))}
         <figure className="megamenu__promo" onClick={() => onLink("new-arrivals", "New Arrivals")}>
           <Placeholder tone={menu.promo.tone} corner label={menu.promo.label} angle={130} />
-          <figcaption>{menu.promo.caption}</figcaption>
+          <figcaption>{t(menu.promo.caption)}</figcaption>
         </figure>
       </div>
     </div>
@@ -41,21 +45,22 @@ function MegaMenu({ menu, open, onLink }) {
 
 /* ---- Collections hover panel ---- */
 function CollectionsMenu({ open, onLink }) {
+  const { href, t } = useLanguage();
   if (!open) return null;
   return (
     <div className="megamenu megamenu--collections open">
       <div className="megamenu__collections">
         {COLLECTIONS.map((c) => (
-          <figure className="collection-card" key={c.id} onClick={() => onLink("collections", c.name)}>
+          <Link className="collection-card" key={c.id} href={href("/collections/" + c.id)}>
             <Placeholder tone={c.tone} corner label={c.label} angle={120} />
-            <figcaption>{c.name}</figcaption>
-          </figure>
+            <span className="collection-card__caption">{c.name}</span>
+          </Link>
         ))}
         <div className="collection-card collection-card--view" onClick={() => onLink("collections", "Collections")}>
           <span>
-            View all
+            {t("View all")}
             <br />
-            Collections
+            {t("Collections")}
           </span>
         </div>
       </div>
@@ -65,6 +70,7 @@ function CollectionsMenu({ open, onLink }) {
 
 /* ---- Header ---- */
 export function Header({ light, onNav, onOpenCart, cartCount, favCount, onOpenMenu }) {
+  const { href, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [hover, setHover] = useState(null); // 'shop' | 'newin' | null
   const closeTimer = useRef(null);
@@ -95,17 +101,17 @@ export function Header({ light, onNav, onOpenCart, cartCount, favCount, onOpenMe
     <>
       <header className={`header ${isLight ? "is-light" : ""} ${scrolled ? "is-scrolled" : ""}`}>
         <div className="wrap">
-          <nav className="nav">
+          <nav className="nav" aria-label={t("Main navigation")}>
             <div className="nav__group">
-              <button className="icon-btn menu-toggle" onClick={onOpenMenu} aria-label="Menu">
+              <button className="icon-btn menu-toggle" onClick={onOpenMenu} aria-label={t("Menu")}>
                 <Icon.menu />
               </button>
               <span onMouseEnter={() => enter("shop")} onMouseLeave={leave}>
                 <button
                   className={`nav__link ${hover === "shop" ? "is-active" : ""}`}
-                  onClick={() => link("new-arrivals", "Shop")}
+                  onClick={() => link("shop", "Shop")}
                 >
-                  Shop
+                  {t("Shop")}
                 </button>
               </span>
               <span onMouseEnter={() => enter("newin")} onMouseLeave={leave}>
@@ -113,7 +119,7 @@ export function Header({ light, onNav, onOpenCart, cartCount, favCount, onOpenMe
                   className={`nav__link ${hover === "newin" ? "is-active" : ""}`}
                   onClick={() => link("new-arrivals", "New In")}
                 >
-                  New In
+                  {t("New In")}
                 </button>
               </span>
               <span onMouseEnter={() => enter("collections")} onMouseLeave={leave}>
@@ -121,34 +127,27 @@ export function Header({ light, onNav, onOpenCart, cartCount, favCount, onOpenMe
                   className={`nav__link ${hover === "collections" ? "is-active" : ""}`}
                   onClick={() => link("collections", "Collections")}
                 >
-                  Collections
+                  {t("Collections")}
                 </button>
               </span>
             </div>
 
-            <a
-              className="brand"
-              onClick={() => onNav("home")}
-              href="#"
-              onClickCapture={(e) => e.preventDefault()}
-            >
+            <Link className="brand" href={href()}>
               LoveReality<sup>®</sup>
-            </a>
+            </Link>
 
             <div className="nav__group nav__group--right">
               <div className="nav__icons">
-                <button className="icon-btn" aria-label="Account">
-                  <Icon.user />
-                </button>
+                <LanguageSelect />
                 <button
                   className="icon-btn"
-                  aria-label="Wishlist"
-                  onClick={() => link("new-arrivals", "Wishlist")}
+                  aria-label={t("Wishlist")}
+                  onClick={() => link("wishlist", "Wishlist")}
                 >
                   <Icon.heart />
                   {favCount > 0 && <span className="cart-count">{favCount}</span>}
                 </button>
-                <button className="icon-btn" aria-label="Cart" onClick={onOpenCart}>
+                <button className="icon-btn" aria-label={t("Cart")} onClick={onOpenCart}>
                   <Icon.bag />
                   {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
                 </button>

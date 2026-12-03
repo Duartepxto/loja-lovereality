@@ -1,10 +1,13 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@/components/icons";
 import { EASE } from "@/lib/motion";
 
 /* ---- Mobile slide menu ---- */
 export function MobileSheet({ open, onClose, onNav }) {
+  const { t } = useLanguage();
   const go = (to, label) => {
     onClose();
     onNav(to, label);
@@ -28,12 +31,13 @@ export function MobileSheet({ open, onClose, onNav }) {
             exit={{ x: "-100%" }}
             transition={{ duration: 0.5, ease: EASE }}
           >
-            <button className="icon-btn" onClick={onClose} style={{ marginBottom: 18, marginLeft: -4 }}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("Close")} style={{ marginBottom: 18, marginLeft: -4 }}>
               <Icon.close />
             </button>
-            <a onClick={() => go("new-arrivals", "Shop")}>Shop</a>
-            <a onClick={() => go("new-arrivals", "New In")}>New In</a>
-            <a onClick={() => go("collections", "Collections")}>Collections</a>
+            <a onClick={() => go("shop", "Shop")}>{t("Shop")}</a>
+            <a onClick={() => go("new-arrivals", "New In")}>{t("New In")}</a>
+            <a onClick={() => go("collections", "Collections")}>{t("Collections")}</a>
+            <LanguageSelect />
           </motion.div>
         </div>
       )}

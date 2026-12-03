@@ -1,9 +1,11 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 /* ============================================================
    LoveReality — pages: Home, Collection (PLP), Product (PDP),
-   Collections, Simple
+   Collections
    ============================================================ */
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { PRODUCTS, COLLECTIONS, SIZES, SWATCH, FILTERS } from "@/lib/data";
 import { EASE } from "@/lib/motion";
@@ -11,10 +13,10 @@ import { Icon } from "@/components/icons";
 import { Placeholder } from "@/components/Placeholder";
 import { Reveal, Stagger } from "@/components/Reveal";
 import { ProductCard } from "@/components/ProductCard";
-import { Newsletter } from "@/components/Newsletter";
 
 /* ---- HERO ---- */
 export function Hero({ onNav }) {
+  const { t } = useLanguage();
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 60);
@@ -40,12 +42,7 @@ export function Hero({ onNav }) {
         <h1 className="hero__title">
           <span className="word">
             <motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }}>
-              New
-            </motion.span>
-          </span>{" "}
-          <span className="word">
-            <motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.28 }}>
-              Arrivals
+              {t("New Arrivals")}
             </motion.span>
           </span>
         </h1>
@@ -56,7 +53,7 @@ export function Hero({ onNav }) {
           transition={{ duration: 0.8, ease: EASE, delay: 0.35 }}
           onClick={() => onNav("new-arrivals", "New Arrivals")}
         >
-          Shop Now <Icon.arrow />
+          {t("Shop Now")} <Icon.arrow />
         </motion.button>
       </div>
     </section>
@@ -65,6 +62,7 @@ export function Hero({ onNav }) {
 
 /* ---- Editorial banner ---- */
 export function Banner({ eyebrow, title, cta, onNav, to, tones }) {
+  const { t } = useLanguage();
   return (
     <Reveal as="section" clip className="banner">
       <div className="banner__panel">
@@ -75,9 +73,9 @@ export function Banner({ eyebrow, title, cta, onNav, to, tones }) {
       </div>
       <div className="banner__content">
         <span className="eyebrow">{eyebrow}</span>
-        <h3>{title}</h3>
+        <h3>{t(title)}</h3>
         <button className="btn btn--cream" onClick={() => onNav(to, title)}>
-          {cta} <Icon.arrow />
+          {t(cta)} <Icon.arrow />
         </button>
       </div>
     </Reveal>
@@ -86,8 +84,9 @@ export function Banner({ eyebrow, title, cta, onNav, to, tones }) {
 
 /* ---- HOME ---- */
 export function Home({ onNav, onOpenProduct, favs, onFav, onAdd }) {
-  const newIn = PRODUCTS.slice(0, 4);
-  const knit = PRODUCTS.slice(2, 6);
+  const { href, t } = useLanguage();
+  const newIn = PRODUCTS.filter((product) => ["New In", "New"].includes(product.tag));
+  const mostWanted = PRODUCTS.filter((product) => product.tag === "Most Wanted");
   return (
     <main>
       <Hero onNav={onNav} />
@@ -95,8 +94,8 @@ export function Home({ onNav, onOpenProduct, favs, onFav, onAdd }) {
       <section className="section">
         <div className="wrap">
           <Stagger className="sec-head">
-            <h2>New In</h2>
-            <a onClick={() => onNav("new-arrivals", "New In")}>View all</a>
+            <h2>{t("New In")}</h2>
+            <a onClick={() => onNav("new-arrivals", "New In")}>{t("View all")}</a>
           </Stagger>
           <Stagger className="grid-products">
             {newIn.map((p) => (
@@ -111,11 +110,11 @@ export function Home({ onNav, onOpenProduct, favs, onFav, onAdd }) {
       <section className="section">
         <div className="wrap">
           <Stagger className="sec-head">
-            <h2>Most Wanted</h2>
-            <a onClick={() => onNav("most-wanted", "Most Wanted")}>View all</a>
+            <h2>{t("Most Wanted")}</h2>
+            <a onClick={() => onNav("most-wanted", "Most Wanted")}>{t("View all")}</a>
           </Stagger>
           <Stagger className="grid-products">
-            {knit.map((p) => (
+            {mostWanted.map((p) => (
               <ProductCard key={p.id} p={p} onOpen={onOpenProduct} isFav={favs.has(p.id)} onFav={onFav} onAdd={onAdd} />
             ))}
           </Stagger>
@@ -125,21 +124,21 @@ export function Home({ onNav, onOpenProduct, favs, onFav, onAdd }) {
       <section className="section section--tight">
         <div className="wrap">
           <Stagger className="sec-head">
-            <h2>Collections</h2>
-            <a onClick={() => onNav("collections", "Collections")}>View all</a>
+            <h2>{t("Collections")}</h2>
+            <a onClick={() => onNav("collections", "Collections")}>{t("View all")}</a>
           </Stagger>
           <Stagger className="collections">
             {COLLECTIONS.map((c) => (
-              <figure className="collection-card" key={c.id} onClick={() => onNav("collections", c.name)}>
+              <Link className="collection-card" key={c.id} href={href("/collections/" + c.id)}>
                 <Placeholder tone={c.tone} corner label={c.label} angle={120} />
-                <figcaption>{c.name}</figcaption>
-              </figure>
+                <span className="collection-card__caption">{c.name}</span>
+              </Link>
             ))}
             <div className="collection-card collection-card--view" onClick={() => onNav("collections", "Collections")}>
               <span>
-                View all
+                {t("View all")}
                 <br />
-                Collections
+                {t("Collections")}
               </span>
             </div>
           </Stagger>
@@ -148,18 +147,18 @@ export function Home({ onNav, onOpenProduct, favs, onFav, onAdd }) {
 
       <Banner eyebrow="SS26" title="Beachwear" cta="Dive In" to="swimwear" onNav={onNav} tones={["sea", "clay"]} />
 
-      <Newsletter />
     </main>
   );
 }
 
 /* ---- COLLECTION / PLP ---- */
-export function Collection({ title, onOpenProduct, favs, onFav, onAdd }) {
+export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", onOpenProduct, favs, onFav, onAdd }) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState("View all");
   const [sort, setSort] = useState("Featured");
   const [sortOpen, setSortOpen] = useState(false);
 
-  let list = PRODUCTS.filter((p) => filter === "View all" || p.cat === filter);
+  let list = products.filter((p) => filter === "View all" || p.cat === filter);
   if (sort === "Price: low to high") list = [...list].sort((a, b) => a.price - b.price);
   if (sort === "Price: high to low") list = [...list].sort((a, b) => b.price - a.price);
 
@@ -167,17 +166,17 @@ export function Collection({ title, onOpenProduct, favs, onFav, onAdd }) {
     <main className="plp">
       <div className="wrap">
         <div className="plp__head">
-          <h1>{title}</h1>
+          <h1>{t(title)}</h1>
         </div>
         <div className="plp__filters">
-          {FILTERS.map((f) => (
+          {FILTERS.filter((category) => category === "View all" || products.some((product) => product.cat === category)).map((f) => (
             <button key={f} className={`filter ${filter === f ? "is-active" : ""}`} onClick={() => setFilter(f)}>
-              {f}
+              {t(f)}
             </button>
           ))}
           <div className="plp__sort">
             <button className="sort-btn" onClick={() => setSortOpen((o) => !o)}>
-              Sort: <strong style={{ fontWeight: 600 }}>{sort}</strong> <Icon.chevron />
+              {t("Sort")}: <strong style={{ fontWeight: 600 }}>{t(sort)}</strong> <Icon.chevron />
             </button>
             <div className={`sort-menu ${sortOpen ? "open" : ""}`}>
               {["Featured", "Price: low to high", "Price: high to low"].map((s) => (
@@ -188,7 +187,7 @@ export function Collection({ title, onOpenProduct, favs, onFav, onAdd }) {
                     setSortOpen(false);
                   }}
                 >
-                  {s}
+                  {t(s)}
                 </button>
               ))}
             </div>
@@ -201,14 +200,10 @@ export function Collection({ title, onOpenProduct, favs, onFav, onAdd }) {
           ))}
         </Stagger>
         {list.length === 0 && (
-          <p style={{ padding: "60px 0", color: "var(--ink-soft)" }}>No pieces here yet — check back soon.</p>
+          <p style={{ padding: "60px 0", color: "var(--ink-soft)" }}>{t(emptyMessage)}</p>
         )}
       </div>
 
-      <section className="section section--tight" style={{ marginTop: 40 }}>
-        <Banner eyebrow="SS26" title="The Edit" cta="Shop the look" to="most-wanted" onNav={() => {}} tones={["olive", "sand"]} />
-      </section>
-      <Newsletter />
     </main>
   );
 }
@@ -235,6 +230,7 @@ function AccordionItem({ title, children, defaultOpen }) {
 }
 
 export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
+  const { description, price, t } = useLanguage();
   const [color, setColor] = useState(p.swatches[0]);
   const [size, setSize] = useState(null);
   const [shake, setShake] = useState(false);
@@ -267,10 +263,10 @@ export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
 
           <div className="pdp__info">
             <h1>{p.name}</h1>
-            <div className="pdp__price">€{p.price}</div>
-            <p className="pdp__desc">{p.blurb}</p>
+            <div className="pdp__price">{price(p.price)}</div>
+            <p className="pdp__desc">{description(p)}</p>
 
-            <div className="pdp__block-label">Colour</div>
+            <div className="pdp__block-label">{t("Colour")}</div>
             <div className="pdp__swatches">
               {p.swatches.map((s) => (
                 <button
@@ -278,24 +274,25 @@ export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
                   className={`pdp__swatch ${color === s ? "is-active" : ""}`}
                   style={{ background: SWATCH[s] }}
                   onClick={() => setColor(s)}
-                  aria-label={s}
+                  aria-label={t(s)}
+                  aria-pressed={color === s}
                 ></button>
               ))}
             </div>
 
-            <div className="pdp__block-label">Size</div>
+            <div className="pdp__block-label">{t("Size")}</div>
             <div className="pdp__sizes" style={{ animation: shake ? "rise 0.4s" : "none" }}>
               {SIZES.map((s) => (
-                <button key={s} className={`size-btn ${size === s ? "is-active" : ""}`} onClick={() => setSize(s)}>
+                <button key={s} className={`size-btn ${size === s ? "is-active" : ""}`} aria-pressed={size === s} onClick={() => setSize(s)}>
                   {s}
                 </button>
               ))}
             </div>
-            {shake && <p style={{ color: "var(--green-deep)", fontSize: 13, marginTop: 10 }}>Please select a size.</p>}
+            {shake && <p style={{ color: "var(--green-deep)", fontSize: 13, marginTop: 10 }}>{t("Please select a size.")}</p>}
 
             <div className="pdp__cta">
               <button className="btn btn--block btn--lg" onClick={add}>
-                Add to Cart — €{p.price}
+                {t("Add to Cart")} — {price(p.price)}
               </button>
               <button
                 className="btn btn--green btn--block btn--lg"
@@ -304,21 +301,16 @@ export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
                   else add();
                 }}
               >
-                Buy Now
+                {t("Buy Now")}
               </button>
             </div>
 
             <div className="accordion">
-              <AccordionItem title="Details & Materials" defaultOpen>
-                Garment-dyed, pre-washed and built to soften with wear. 100% organic cotton unless noted. Designed in
-                Porto, made responsibly in Portugal.
+              <AccordionItem title={t("Details & Materials")} defaultOpen>
+                {description(p)}
               </AccordionItem>
-              <AccordionItem title="Size Guide">
-                Relaxed, true-to-size fit. Between sizes? Size down for a cleaner line, up for the oversized look our
-                models wear.
-              </AccordionItem>
-              <AccordionItem title="Shipping, Returns & Exchanges">
-                Worldwide shipping. Free over €120. 30-day easy returns and exchanges — no questions, just send it back.
+              <AccordionItem title={t("Shipping, Returns & Exchanges")}>
+                {t("Shipping and returns are not available in this demo.")}
               </AccordionItem>
             </div>
           </div>
@@ -328,7 +320,7 @@ export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
       <section className="section">
         <div className="wrap">
           <Stagger className="sec-head">
-            <h2>You might also like</h2>
+            <h2>{t("You might also like")}</h2>
           </Stagger>
           <Stagger className="grid-products">
             {related.map((r) => (
@@ -342,53 +334,29 @@ export function Product({ p, onOpenProduct, favs, onFav, onAdd }) {
 }
 
 /* ---- COLLECTIONS PAGE (editorial full-bleed) ---- */
-export function CollectionsPage({ onNav }) {
+export function CollectionsPage() {
+  const { href, t } = useLanguage();
   return (
     <main>
+      <div className="wrap plp__head"><h1>{t("Collections")}</h1></div>
       <Reveal as="div" clip className="collections-page-hero">
         <div className="collections-full">
           {COLLECTIONS.map((c) => (
-            <figure className="collection-card" key={c.id} onClick={() => onNav("new-arrivals", c.name)}>
+            <Link className="collection-card" key={c.id} href={href("/collections/" + c.id)}>
               <Placeholder tone={c.tone} corner label={c.label} angle={120} />
-              <figcaption>
+              <span className="collection-card__caption">
                 <span className="coll-label">{c.name}</span>
                 <span className="coll-sub">{c.sub}</span>
-              </figcaption>
-            </figure>
+              </span>
+            </Link>
           ))}
-          <div className="collection-card collection-card--view" onClick={() => onNav("new-arrivals", "Shop All")}>
+          <Link className="collection-card collection-card--view" href={href("/catalog")}>
             <span>
-              View all
-              <br />
-              Collections
+              {t("Shop the catalog")}
             </span>
-          </div>
+          </Link>
         </div>
       </Reveal>
-      <Newsletter />
-    </main>
-  );
-}
-
-/* ---- SIMPLE (Members / Stores) ---- */
-export function Simple({ title, body, onNav }) {
-  return (
-    <main className="section" style={{ minHeight: "60vh" }}>
-      <div className="wrap">
-        <Reveal>
-          <span className="eyebrow" style={{ color: "var(--green)" }}>
-            LoveReality®
-          </span>
-          <h1 className="display" style={{ fontSize: "clamp(40px,7vw,96px)", margin: "12px 0 20px" }}>
-            {title}
-          </h1>
-          <p style={{ maxWidth: "52ch", color: "var(--ink-soft)", fontSize: 18 }}>{body}</p>
-          <button className="btn btn--lg" style={{ marginTop: 30 }} onClick={() => onNav("new-arrivals", "Shop")}>
-            Shop New In <Icon.arrow />
-          </button>
-        </Reveal>
-      </div>
-      <Newsletter />
     </main>
   );
 }

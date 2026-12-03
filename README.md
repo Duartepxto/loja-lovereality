@@ -1,65 +1,30 @@
-# LoveReality® — SS26
+# LoveReality
 
-Editorial Mediterranean clothing storefront, implemented from a Claude Design handoff
-bundle using **Next.js (App Router)**, **Tailwind CSS**, and **Framer Motion**.
+Clothing storefront demo built with Next.js, React, Tailwind CSS and Framer Motion. The existing summer campaign and product imagery are sample content while the autumn collection is in planning.
 
-A warm, coastal, Nude-Project-inspired lookbook with a medium forest-green brand colour
-and sand neutrals — built as an original design, not a copy.
+## Run locally
 
-## Stack
-
-- **Next.js 14** (App Router) — single client-driven storefront with in-app routing
-- **Tailwind CSS 3** — design tokens exposed as theme utilities (`bg-green`, `text-ink`, …);
-  the finely-tuned design system lives in `app/globals.css`
-- **Framer Motion** — orchestrated animations: scroll reveals, hero headline entrance,
-  the green page-transition curtain, cart drawer / mobile sheet, and toasts
-
-## Run
+Use Node.js 24 and npm. On Windows, use `npm.cmd` if PowerShell blocks the npm script.
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
+npm ci
+npm run dev
 ```
 
-```bash
-npm run build && npm start   # production
-```
+Open http://localhost:3000. The first visit opens Portuguese. The language selector is in the desktop header and the mobile menu. To check a production build, run `npm run build` and then `npm start`.
 
-## What's implemented
+Development and production builds use Webpack to keep the existing PostCSS pipeline working on the development machine.
 
-- **Home** — split hero with animated headline, New In / Most Wanted grids, editorial
-  banners, collections strip
-- **Mega-menu** that wipes open on hover over *Shop* / *New In*
-- **Collection (PLP)** — category filters + sort menu, staggered product grid
-- **Product (PDP)** — gallery, colour/size selectors, accordions, add-to-cart / buy-now
-- **Cart drawer** — free-shipping progress bar, quantities, subtotal
-- **Members / Stores** simple pages, animated marquee announcement bar, mobile slide menu
-- **Animations**: marquee, hover image swap on cards, scroll reveals, animated titles,
-  underline-from-centre links, and the full-screen page-transition curtain ("LOVEREALITY")
+## Storefront
 
-## Structure
+- `/pt`, `/en` and `/es` show the homepage in each language.
+- `/pt/catalog` shows the full sample catalog. Sections such as `/pt/catalog/t-shirts` show matching items.
+- `/pt/collections` shows sample campaigns with their own pages.
+- `/pt/products/costa-tee` opens a product directly.
+- `/pt/wishlist` shows saved items.
 
-```
-app/
-  layout.jsx        # root layout + metadata
-  page.jsx          # renders <App/>
-  globals.css       # design system (tokens, components) + Tailwind layers
-components/
-  App.jsx           # state, in-app routing, page-transition orchestration
-  Pages.jsx         # Home, Collection, Product, CollectionsPage, Simple, Hero, Banner
-  Header.jsx        # header + mega-menu
-  Reveal.jsx        # Framer Motion scroll reveals (Reveal / Stagger)
-  ...               # Marquee, ProductCard, CartDrawer, MobileSheet, Transition, Toast, …
-lib/
-  data.js           # catalogue + content
-  motion.js         # shared Framer Motion easing + variants
-```
+Cart and favorites use browser session storage, so they survive a reload and language changes in the same tab. Checkout is disabled in this demo.
 
-## Notes
+Routes live in `app/[locale]/`. The English labels are the fallback. Portuguese and Spanish translations, including demo descriptions, live in `lib/messages/`. Shared storefront state and interface components live in `components/`.
 
-- Imagery is intentionally **editorial placeholders** (toned gradients with `ON MODEL · …`
-  captions) — swap in real campaign photography when available.
-- The "Tweaks" dev panel from the original prototype (live colour/font tweaking) was design-tool
-  scaffolding and is intentionally not reproduced.
-- `CollectionsPage` (an editorial full-bleed collections layout) is included, but — matching
-  the exported prototype — the `Collections` nav link routes to the product-listing grid.
+See [project status](LOVEREALITY_STATUS.md) for verified behavior and pending work.
