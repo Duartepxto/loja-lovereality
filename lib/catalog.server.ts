@@ -25,7 +25,7 @@ function getDatabase() {
   return globalDatabase.catalogDatabase;
 }
 
-function localizedName(names: unknown, locale: string, fallback: string) {
+export function localizedName(names: unknown, locale: string, fallback: string) {
   if (!names || typeof names !== "object" || Array.isArray(names)) return fallback;
   const translations = names as Record<string, unknown>;
   const name = translations[locale] ?? translations.en ?? translations.pt;

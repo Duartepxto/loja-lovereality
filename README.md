@@ -44,4 +44,9 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 - On Windows, run `pwsh -File scripts/criar-owner.ps1` from the project directory to create the first owner with a concealed password prompt. Use an email address not registered in the shop. The script uses the local database maintenance credentials and rejects a second owner. The owner can grant admin access to an existing account with a verified email and revoke admin access from the team page.
 - Optional Google sign-in requires a Google web OAuth client. Register `http://127.0.0.1:43192/api/auth/callback/google` for the local preview. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart the app. Use a separate HTTPS origin and matching callback for a future public environment. Sign in with the method used to create the account. Accounts with matching addresses are not linked automatically. [Google setup for Better Auth](https://better-auth.com/docs/authentication/google)
 
+## Catalog editor
+
+- Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the dedicated editor account. Grant it `SELECT` on `Product`, `ProductTranslation`, `ProductVariant`, and `Color`, plus `UPDATE (priceCents, updatedAt)` on `Product` and `UPDATE (stock)` on `ProductVariant`.
+- Sign in as owner or admin, then open **Store management → Manage catalog**. Find a product by name or variant SKU. Each price or stock field has its own save button. The storefront reads the new value after the save. If someone has already changed that field, reload before editing again.
+
 See [project status](LOVEREALITY_STATUS.md) for verified behavior and pending work.

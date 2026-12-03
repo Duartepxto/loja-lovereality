@@ -772,3 +772,41 @@ ul { list-style: none; }
   border: 1px solid var(--line); border-radius: 4px; font: inherit;
 }
 .account-link { justify-self: start; text-align: left; text-decoration: underline; }
+
+.catalog-admin { display: grid; gap: 20px; max-width: 930px; }
+.catalog-admin h1, .catalog-admin h2 { font-family: var(--font-display); line-height: 1.1; }
+.catalog-admin h1 { font-size: clamp(29px, 4vw, 46px); }
+.catalog-admin h2 { font-size: clamp(21px, 3vw, 30px); }
+.catalog-admin-heading { display: grid; gap: 6px; }
+.catalog-admin-heading p { color: var(--ink-soft); }
+.catalog-search, .catalog-number-form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.catalog-search label, .catalog-number-form label { display: grid; gap: 5px; font-size: 13px; }
+.catalog-search label { flex: 1 1 235px; }
+.catalog-number-form label { width: min(100%, 135px); }
+.catalog-search input, .catalog-number-form input:not([type="hidden"]) {
+  width: 100%; padding: 9px 10px; min-height: 42px; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 16px;
+}
+.catalog-admin :focus-visible { outline: 2px solid var(--green-deep); outline-offset: 3px; }
+.catalog-admin .btn { min-height: 42px; }
+.catalog-admin button:disabled { opacity: 0.6; cursor: not-allowed; }
+.catalog-number-form [role="status"] { flex-basis: 100%; font-size: 14px; }
+.catalog-admin-list, .catalog-admin-variants { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.catalog-admin-list li, .catalog-admin-variants li { border-bottom: 1px solid var(--line); }
+.catalog-admin-list a {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(7em, auto) auto; gap: 8px 18px;
+  padding: 14px 8px; align-items: center;
+}
+.catalog-admin-list a:hover strong { text-decoration: underline; }
+.catalog-admin-list a span { color: var(--ink-soft); font-size: 14px; }
+.catalog-admin-price { border-block: 1px solid var(--line); padding-block: 16px; }
+.catalog-admin-variants li {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px;
+  padding-block: 16px;
+}
+.catalog-admin-variants li > div p { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .catalog-admin-list a { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalog-admin-list a strong { grid-column: 1 / -1; }
+  .catalog-admin-variants li { grid-template-columns: 1fr; }
+}

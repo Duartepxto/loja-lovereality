@@ -49,3 +49,10 @@ A atualização de dependências está por executar. As decisões de produto e o
 - O registo cria clientes. A criação do primeiro owner é feita por um comando local com introdução oculta da palavra-passe. Admin e owner podem abrir a área de gestão. Só o owner pode gerir a equipa e atribuir acesso a contas com email verificado.
 - A configuração Google OAuth está preparada e o botão aparece quando existem credenciais. O teste confirmou o URL de autorização e o callback com configuração fictícia. A autorização real depende de um cliente OAuth no Google Cloud. Contas com endereços iguais não são associadas automaticamente.
 - No Edge passaram os testes de registo, início e fim de sessão, separação de cliente/admin/owner, atribuição só a conta verificada e revogação numa sessão aberta. As contas fictícias de teste foram removidas. A conta real de owner, a verificação e a recuperação por email e o painel de edição de catálogo continuam pendentes.
+
+## Painel de catálogo — preço e stock
+
+- Owner e admin já conseguem listar e pesquisar produtos por nome ou SKU na loja, abrir um produto e guardar o preço ou o stock de cada variante. O servidor valida o papel e os valores antes de escrever. A conta MySQL do painel tem escrita limitada às colunas de preço e stock e à data de alteração do produto.
+- O formulário recusa gravar se o valor mudou desde que a edição começou. A loja lê as alterações no MySQL e mostra de imediato o preço e a disponibilidade atualizados quando a página é consultada.
+- Passaram o typecheck, o build, a revisão local 21st e os testes Edge com ecrã móvel, pesquisa por SKU, preço, stock a zero, valores inválidos, conflito de edição e revogação de permissões num formulário aberto. O produto e as contas de teste foram removidos.
+- A criação de produtos, os restantes campos e a conta real de owner continuam pendentes.

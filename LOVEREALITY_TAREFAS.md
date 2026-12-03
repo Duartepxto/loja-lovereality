@@ -12,12 +12,13 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 2. Criar o modelo e a migração de catálogo em MySQL, importar as 23 peças fictícias e ligar a loja. Verificar edição local, catálogo, variantes e proteção contra escrita pela conta da loja.
 - [x] 3. Implementar autenticação local por email e palavra-passe e permissões de cliente, admin e owner. Verificar criação de conta, login, saída, atribuição e revogação de acessos. Preparar o fluxo Google.
 - [ ] 3a. Criar a conta de owner do proprietário e configurar as credenciais Google OAuth. Validar o login Google com uma conta de teste e escolher o serviço de email para verificação e recuperação de palavra-passe.
+- [x] 4a. Criar o painel para pesquisar catálogo e editar preço e stock por variante. Verificar leitura na loja, validação, edições concorrentes e acesso de owner e admin.
 
 ## Próximas tarefas
 
 | Nº | Tarefa | Como verificar |
 |---|---|---|
-| 4 | Criar o painel da loja para gerir produtos, imagens, categorias, coleções e stock por variante. O Prisma Studio já permite manutenção local e a loja já filtra por categoria e cor. Acrescentar pesquisa. | Criar e editar um produto com uma conta admin, encontrá-lo na loja e verificar pesquisa e filtros. |
+| 4b | Expandir o editor para criar produtos e variantes, editar traduções e imagens, gerir categorias e coleções e alterar o estado de publicação. Acrescentar pesquisa na loja. | Criar e publicar um produto com uma conta admin, encontrá-lo pelo catálogo da loja e verificar imagens, traduções e variantes. |
 | 5 | Guardar carrinho, favoritos e moradas opcionais. Preparar gestão de dados da conta. | Recarregar a página, voltar a entrar e verificar que os dados da sessão certa foram recuperados. |
 | 6 | Criar checkout com conta e como convidado, pagamentos sandbox, encomendas e tracking simulado. | Fazer os dois percursos e testar preço, stock, falha de pagamento e acesso privado à encomenda. |
 | 7 | Permitir devoluções parciais e totais e acompanhar o estado. | Devolver um artigo e uma encomenda completa e confirmar os estados no cliente e no admin. |
