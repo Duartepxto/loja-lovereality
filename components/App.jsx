@@ -136,7 +136,7 @@ export default function App({ children, products, categories, collections, accou
 
   const categoryProducts = collections.some(collection => collection.slug === autumnCollection) ? products : [];
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts, shopCategories: categories }}>
       <MotionConfig reducedMotion="user">
         <StoreLoadingProvider>
           <Marquee />
@@ -175,7 +175,7 @@ export function useCheckoutItems() {
 }
 
 export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
-  const { favs, toggleFav, addToCart, categoryProducts } = useContext(StorefrontContext);
+  const { favs, toggleFav, addToCart, categoryProducts, shopCategories } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
   if (view === "home") return <Home products={products} collections={collections} />;
@@ -184,5 +184,5 @@ export function StorefrontView({ view, title, products, product, collections, fi
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
-  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
+  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} navigationCategories={view === "catalog" ? shopCategories : undefined} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
 }

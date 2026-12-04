@@ -7,6 +7,55 @@ import { LanguageSelect } from "./LanguageSelect";
 import { Icon } from "./icons";
 import { autumnCollection, autumnCollectionBanner, autumnLookbookPath } from "@/lib/autumn-campaign";
 
+function MobileMenu({ categories, collections, campaign, onClose }) {
+  const { href, t } = useLanguage();
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    const menu = dialog.current;
+    menu.showModal();
+    return () => menu.close();
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="mobile-store-menu" aria-label={t("Menu")} onCancel={event => {
+      event.preventDefault();
+      onClose();
+    }}>
+      <div className="mobile-store-menu__top">
+        <span className="brand">LoveReality<sup>®</sup></span>
+        <LanguageSelect />
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t("Close")}><Icon.close /></button>
+      </div>
+      <nav className="mobile-store-menu__links" aria-label={t("Menu")}>
+        <Link href={href("/catalog/new-arrivals")} onClick={onClose}>{t("New In")}</Link>
+        <details>
+          <summary>{t("Shop")}</summary>
+          <div className="mobile-store-menu__sub">
+            <Link href={href("/catalog")} onClick={onClose}>{t("All categories")}</Link>
+            {categories.map(category => <Link key={category.slug} href={href("/catalog/" + category.slug)} onClick={onClose}>{category.name}</Link>)}
+          </div>
+        </details>
+        <details>
+          <summary>{t("Collections")}</summary>
+          <div className="mobile-store-menu__sub">
+            {collections.map(collection => <Link key={collection.slug} href={href("/collections/" + collection.slug)} onClick={onClose}>{collection.name}</Link>)}
+            {campaign && <Link href={href(autumnLookbookPath)} onClick={onClose}>Lookbook</Link>}
+            <Link href={href("/collections")} onClick={onClose}>{t("View all")}</Link>
+          </div>
+        </details>
+        {campaign && <Link className="mobile-store-menu__campaign" href={href("/collections/" + campaign.slug)} onClick={onClose}>
+          <img src={autumnCollectionBanner} alt="" /><span>Última Volta</span>
+        </Link>}
+        <div className="mobile-store-menu__account">
+          <Link href={href("/account")} onClick={onClose}>{t("Account")}</Link>
+          <Link href={href("/wishlist")} onClick={onClose}>{t("Wishlist")}</Link>
+        </div>
+      </nav>
+    </dialog>
+  );
+}
+
 export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categories, collections }) {
   const { href, t } = useLanguage();
   const [panel, setPanel] = useState(null);
@@ -37,7 +86,7 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
       if (!header.current?.contains(event.target)) setPanel(null);
     }
     function escape(event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && panel !== "mobile") {
         setPanel(null);
         trigger.current?.focus();
       }
@@ -75,24 +124,19 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
           <button className="icon-btn" aria-label={t("Cart")} onClick={() => {close(); onOpenCart();}}><Icon.bag />{cartCount > 0 && <span className="cart-count">{cartCount}</span>}</button>
         </div>
       </nav>
-      {panel && panel !== "collections" && <nav className="shop-menu" aria-label={t("Menu")}>
-        {(panel === "shop" || panel === "mobile") && <section><h2>{t("Category")}</h2>
+      {panel === "mobile" && <MobileMenu categories={categories} collections={collections} campaign={campaign} onClose={close} />}
+      {(panel === "shop" || panel === "new") && <nav className="shop-menu" aria-label={t("Menu")}>
+        {panel === "shop" && <section><h2>{t("Category")}</h2>
           <div className="menu-categories">{categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}</div>
           <Link className="menu-all" href={href("/catalog")} onClick={close}>{t("View all")} ↗</Link>
         </section>}
-        {(panel === "new" || panel === "mobile") && <section><h2>{t("New In")}</h2>
+        {panel === "new" && <section><h2>{t("New In")}</h2>
           <Link href={href("/catalog/new-arrivals")} onClick={close}>{t("New Arrivals")} ↗</Link>
           {campaign && <Link href={href("/collections/" + campaign.slug)} onClick={close}>Última Volta</Link>}
-        </section>}
-        {panel === "mobile" && <section><h2>{t("Collections")}</h2>
-          {collections.map(c => <Link key={c.slug} href={href("/collections/" + c.slug)} onClick={close}>{c.slug === autumnCollection ? "Última Volta · " : ""}{c.name}</Link>)}
-          {campaign && <Link href={href(autumnLookbookPath)} onClick={close}>Lookbook</Link>}
-          <Link className="menu-all" href={href("/collections")} onClick={close}>{t("View all")}</Link>
         </section>}
         {campaign && panel === "shop" && <Link className="menu-campaign" href={href("/collections/" + campaign.slug)} onClick={close}>
           <img src="/autumn/ultima-volta/chapeus.webp" alt="" /><span>Última Volta ↗</span>
         </Link>}
-        {panel === "mobile" && <Link href={href("/account")} onClick={close}>{t("Account")}</Link>}
       </nav>}
       {panel === "collections" && (
         <nav className="shop-menu collection-menu" aria-label={t("Collections")}>

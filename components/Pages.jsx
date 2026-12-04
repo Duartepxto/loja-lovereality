@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Icon } from "./icons";
 import { LookRail, useRailDrag } from "./LookRail";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -140,15 +141,16 @@ export function Wishlist({ products, favs, onFav }) {
   </main>;
 }
 
-export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, search, favs, onFav, intro }) {
-  const { t, locale } = useLanguage();
+export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, navigationCategories, search, favs, onFav, intro }) {
+  const { t, locale, href } = useLanguage();
   const labels = catalogLabels[locale];
+  const pathname = usePathname();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState("");
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
   const activeFilters = [category, color, size].filter(Boolean).length;
-  const sizes = [...new Set(products.flatMap(product => product.variants.map(variant => variant.size)))];
+  const sizes = [...new Set(products.flatMap(product => product.variants.filter(variant => variant.stock > 0).map(variant => variant.size)))];
   const [sort, setSort] = useState("Featured");
   const categories = new Map(products.map((product) => [product.categorySlug, product.cat]));
   const colors = new Map(products.flatMap((product) => product.colors.map((item) => [item.code, item.label])));
@@ -162,6 +164,14 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
 
   return (
     <main className="plp">
+      {navigationCategories?.length > 0 && (
+        <nav className="mobile-catalog-categories" aria-label={t("Category")}>
+          {[{ slug: "", name: t("All categories") }, ...navigationCategories].map(item => {
+            const path = href(item.slug ? "/catalog/" + item.slug : "/catalog");
+            return <Link key={item.slug} href={path} aria-current={path === pathname ? "page" : undefined}>{item.name}</Link>;
+          })}
+        </nav>
+      )}
       <div className="wrap">
         {intro ?? <div className="plp__head"><h1>{t(title)}</h1></div>}
         {search?.query && <p className="catalog-query">{t("Search")}: <strong>{search.query}</strong></p>}
@@ -185,12 +195,22 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
                 {[...colors].map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
             )}
-              {sizes.length > 0 && <select className="sort-btn" aria-label={t("Size")} value={size} onChange={event => setSize(event.target.value)}>
+              {sizes.length > 0 && <select className="sort-btn catalog-desktop-size" aria-label={t("Size")} value={size} onChange={event => setSize(event.target.value)}>
                 <option value="">{t("Size")}</option>
                 {sizes.map(value => <option key={value} value={value}>{value === "ONE" ? t("One size") : value}</option>)}
               </select>}
               <button type="button" disabled={!activeFilters} onClick={() => {setColor(""); setCategory(""); setSize("");}}>{labels.clear}</button>
             </div>}
+          </div>
+        )}
+        {sizes.length > 0 && (
+          <div className="mobile-quick-sizes" role="group" aria-label={t("Size")}>
+            <span>{t("Size")}</span>
+            {sizes.map(value => (
+              <button type="button" key={value} aria-pressed={size === value} onClick={() => setSize(size === value ? "" : value)}>
+                {value === "ONE" ? t("One size") : value}
+              </button>
+            ))}
           </div>
         )}
         <ProductGrid products={list} favs={favs} onFav={onFav} />
@@ -240,6 +260,26 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
   const [color, setColor] = useState(p.colors[0]?.code);
   const [size, setSize] = useState(null);
   const photoFrames = useRef([]);
+  const purchaseArea = useRef(null);
+  const sizePicker = useRef(null);
+  const [dockVisible, setDockVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setDockVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px -90px 0px",
+    });
+    observer.observe(purchaseArea.current);
+    return () => observer.disconnect();
+  }, []);
+
+  function focusSizes() {
+    const picker = sizePicker.current;
+    picker?.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    picker?.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
   const sizes = p.variants.filter((variant) => variant.colorCode === color);
   const selected = sizes.find((variant) => variant.size === size);
   const available = p.variants.some((variant) => variant.stock > 0);
@@ -258,7 +298,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
     <main className="product-page">
       <div className="wrap">
         <Link className="product-page__category" href={href("/catalog/" + p.categorySlug)}>{p.cat} ↗</Link>
-        <div className="pdp">
+        <div className="pdp" ref={purchaseArea}>
           <div className="product-gallery" role="region" aria-label={galleryLabel[locale]}>
             {gallery.length > 1 && <div className="product-gallery__thumbs">
               {gallery.map((image, index) => (
@@ -302,7 +342,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
                   ))}
                 </div>
                 <div className="pdp__block-label">{t("Size")}</div>
-                <div className="pdp__sizes" role="group" aria-label={t("Size")}>
+                <div className="pdp__sizes" ref={sizePicker} role="group" aria-label={t("Size")}>
                   {sizes.map((variant) => (
                     <button
                       key={variant.sku}
@@ -351,6 +391,17 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
           </div>
         </div>
       </div>
+      {dockVisible && available && (
+        <div className="mobile-purchase">
+          <span>{p.name}</span>
+          <button type="button" className="btn"
+            disabled={!sizes.some(variant => variant.stock > 0)}
+            onClick={() => selected?.stock > 0 ? onAdd(selected.sku) : focusSizes()}>
+            <span>{t(selected?.stock > 0 ? "Add to Cart" : "Please select a size.")}</span>
+            <strong>{price(p.priceCents / 100)}</strong>
+          </button>
+        </div>
+      )}
       {categoryProducts.length > 0 && (
         <>
           <ShopCategories products={categoryProducts} />
