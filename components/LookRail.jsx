@@ -39,12 +39,11 @@ export function LookRail() {
       onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
       onPointerLeave={() => { if (!dragged.current) drag.current = null; }}>
       {autumnLooks.map(look => (
-        <Link key={look.id} href={href(`${autumnLookbookPath}/${look.id}`)} prefetch={false} draggable={false}
+        <Link key={look.id} href={href(`${autumnLookbookPath}/${look.id}`)} aria-label={look.title[locale]} prefetch={false} draggable={false}
           onClick={event => {
             if (event.detail && dragged.current) event.preventDefault();
           }}>
           <img src={look.image} alt="" loading="lazy" draggable="false" />
-          <span>{look.title[locale]} <b aria-hidden="true">↗</b></span>
         </Link>
       ))}
     </div>

@@ -42,7 +42,18 @@ export function Home({ products, collections, favs, onFav }) {
           <ProductGrid products={products.slice(0, 4)} favs={favs} onFav={onFav} />
         </div>
       </section>
-      {collection && <LookRail />}
+      {collection && (
+        <>
+          <div className="look-pair">
+            {autumnLooks.filter(look => look.id === "lince" || look.id === "noite").map(look => (
+              <Link key={look.id} href={href(`${autumnLookbookPath}/${look.id}`)} aria-label={look.title[locale]}>
+                <img src={look.image} alt="" loading="lazy" />
+              </Link>
+            ))}
+          </div>
+          <LookRail />
+        </>
+      )}
     </main>
   );
 }
