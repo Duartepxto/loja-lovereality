@@ -21,8 +21,11 @@ export default async function AccountPage({ params, searchParams }) {
   const { error } = await searchParams;
 
   return (
-    <main className="section">
+    <main className={settings && !session ? "account-entry" : "section"}>
       <div className="wrap">
+        {settings && !session && <div className="account-entry__photo" aria-hidden="true">
+          <img src="/autumn/ultima-volta/campanha-colecao-v2.webp" alt="" />
+        </div>}
         <div className="account-panel">
           {!settings ? (
             <><h1>{t("Account")}</h1><p>{t("Sign-in is temporarily unavailable.")}</p></>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { Icon } from "./icons";
 import { LookRail } from "./LookRail";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Placeholder } from "@/components/Placeholder";
@@ -21,6 +22,45 @@ function ProductGrid({ products, favs, onFav }) {
   );
 }
 
+const categoryLooks = [
+  ["bruma-puffer", "miradouro"], ["abrigo-hoodie", "noite"], ["serra-knit", "lince"],
+  ["risco-trousers", "galeria"], ["lastro-jeans", "oficina"], ["arco-bag", "passagem"],
+];
+
+function ShopCategories({ products }) {
+  const { href, locale } = useLanguage();
+  const rail = useRef(null);
+  const [label, previous, next] = {
+    pt: ["Comprar por categoria", "Categorias anteriores", "Mais categorias"],
+    en: ["Shop by category", "Previous categories", "More categories"],
+    es: ["Comprar por categoría", "Categorías anteriores", "Más categorías"],
+  }[locale];
+  function step(direction) {
+    const viewport = rail.current;
+    const distance = (viewport.firstElementChild?.offsetWidth ?? 0) + 1;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    viewport.scrollBy({ left: direction * distance, behavior });
+  }
+  return (
+    <nav className="shop-category-section" aria-label={label}>
+      <div className="shop-categories" ref={rail}>
+      {categoryLooks.map(([productId, lookId]) => {
+        const product = products.find(item => item.id === productId);
+        const look = autumnLooks.find(item => item.id === lookId);
+        return product && (
+          <Link key={productId} href={href("/catalog/" + product.categorySlug)}>
+            <img src={look.image} alt="" loading="lazy" />
+            <span>{product.cat} <span aria-hidden="true">↗</span></span>
+          </Link>
+        );
+      })}
+      </div>
+      <button className="shop-category-section__prev" type="button" aria-label={previous} onClick={() => step(-1)}>←</button>
+      <button className="shop-category-section__next" type="button" aria-label={next} onClick={() => step(1)}>→</button>
+    </nav>
+  );
+}
+
 export function Home({ products, collections, favs, onFav }) {
   const { href, t, locale } = useLanguage();
   const collection = collections.find(item => item.slug === autumnCollection);
@@ -33,6 +73,7 @@ export function Home({ products, collections, favs, onFav }) {
           <Link className="btn btn--lg btn--outline-cream" href={href(collection?.slug === autumnCollection ? `/collections/${autumnCollection}` : "/catalog")}>{t("Shop Now")}</Link>
         </div>
       </section>
+      {collection && <ShopCategories products={products} />}
       <section className="section">
         <div className="wrap">
           <div className="sec-head">
@@ -71,8 +112,9 @@ export function Wishlist({ products, favs, onFav }) {
       <span>{catalogLabels[locale].pieces} ({products.length})</span>
     </div>
     {products.length ? <ProductGrid products={products} favs={favs} onFav={onFav} /> :
-      <section className="saved-empty"><img src={autumnLooks[0].image} alt="" />
-        <div><h2>{t("No saved favorites yet.")}</h2><Link className="btn" href={href("/catalog")}>{t("Start Shopping")}</Link></div>
+      <section className="saved-empty">
+        <h2>{t("No saved favorites yet.")}</h2>
+        <Link className="btn" href={href("/catalog")}>{t("Start Shopping")}</Link>
       </section>}
   </main>;
 }
@@ -101,12 +143,7 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
     <main className="plp">
       <div className="wrap">
         {intro ?? <div className="plp__head"><h1>{t(title)}</h1></div>}
-        {search && (
-          <form className="catalog-search storefront-search" action={search.action}>
-            <label>{t("Search products")}<input type="search" name="q" maxLength={100} defaultValue={search.query} /></label>
-            <button className="btn btn--outline">{t("Search")}</button>
-          </form>
-        )}
+        {search?.query && <p className="catalog-query">{t("Search")}: <strong>{search.query}</strong></p>}
         {products.length > 0 && (
           <div className="plp__filters">
             <button type="button" className="filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{labels.filters} {activeFilters > 0 && ("(" + activeFilters + ")")} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>
@@ -146,6 +183,7 @@ export function Product({ p, products, favs, onFav, onAdd }) {
   const { href, locale, price, t } = useLanguage();
   const [color, setColor] = useState(p.colors[0]?.code);
   const [size, setSize] = useState(null);
+  const [photo, setPhoto] = useState(0);
   const sizes = p.variants.filter((variant) => variant.colorCode === color);
   const selected = sizes.find((variant) => variant.size === size);
   const available = p.variants.some((variant) => variant.stock > 0);
@@ -154,16 +192,25 @@ export function Product({ p, products, favs, onFav, onAdd }) {
   const galleryLabel = { pt: "Fotografias do produto", en: "Product photos", es: "Fotos del producto" };
 
   return (
-    <main className="section" style={{ paddingTop: 28 }}>
+    <main className="product-page">
       <div className="wrap">
+        <Link className="product-page__category" href={href("/catalog/" + p.categorySlug)}>{p.cat} ↗</Link>
         <div className="pdp">
-          <div className="pdp__gallery" role="region" aria-label={galleryLabel[locale]}>
-            {p.images.length > 0
-              ? p.images.map((image, index) => <ProductImage key={image.url + index} product={p} index={index} priority={index === 0} />)
-              : <ProductImage product={p} />}
+          <div className="product-gallery" role="region" aria-label={galleryLabel[locale]}>
+            <ProductImage product={p} index={photo} priority={photo === 0} />
+            {p.images.length > 1 && <div className="product-gallery__thumbs">
+              {p.images.map((image, index) => (
+                <button key={image.url + index} type="button" onClick={() => setPhoto(index)} aria-pressed={photo === index} aria-label={image.alt}>
+                  <img src={image.url} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>}
           </div>
           <div className="pdp__info">
-            <h1>{p.name}</h1>
+            <div className="pdp__heading">
+              <h1>{p.name}</h1>
+              <button type="button" className="icon-btn product-save" aria-label={t("Save")} aria-pressed={favs.has(p.id)} onClick={() => onFav(p.id)}><Icon.heart /></button>
+            </div>
             <div className="pdp__price">{price(p.priceCents / 100)}</div>
             <p className="pdp__desc">{p.blurb}</p>
             {p.colors.length > 0 && (
@@ -212,8 +259,14 @@ export function Product({ p, products, favs, onFav, onAdd }) {
                 {t("Add to Cart")} — {price(p.priceCents / 100)}
               </button>
             </div>
-            <p className="pdp__availability">{t("Shipping and returns are simulated in this demo.")}</p>
-            {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}/${look.id}`)}>Lookbook</Link>}
+            <div className="product-disclosures">
+              <details><summary>{{pt: "Envios e devoluções", en: "Shipping and returns", es: "Envíos y devoluciones"}[locale]}</summary>
+                <p>{t("Shipping and returns are simulated in this demo.")}</p>
+                <Link href={href("/policies/delivery")}>{t("Shipping and tracking")}</Link>
+                <Link href={href("/policies/returns")}>{t("Returns and refunds")}</Link>
+              </details>
+              {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}/${look.id}`)}>{{pt: "Comprar o look", en: "Shop the look", es: "Compra el look"}[locale]} ↗</Link>}
+            </div>
           </div>
         </div>
       </div>

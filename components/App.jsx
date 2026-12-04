@@ -5,9 +5,9 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
-import { StoreIntro } from "./StoreIntro";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
+import { autumnCollection } from "@/lib/autumn-campaign";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Toast } from "@/components/Toast";
@@ -136,7 +136,6 @@ export default function App({ children, products, categories, collections, accou
   return (
     <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items }}>
       <MotionConfig reducedMotion="user">
-        <StoreIntro />
         <Marquee />
         <Header
           key={pathname}
@@ -149,7 +148,7 @@ export default function App({ children, products, categories, collections, accou
 
         {children}
 
-        <Footer />
+        <Footer showCommunity={collections.some(collection => collection.slug === autumnCollection)} />
 
         <CartDrawer
           open={cartOpen}

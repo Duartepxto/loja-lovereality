@@ -60,8 +60,17 @@ export function AccountForm({ googleEnabled, googleFailed }) {
     }
   }
 
+  function switchMode(nextSignup) {
+    setSignup(nextSignup);
+    setError("");
+  }
+
   return (
     <>
+      <div className="account-modes" role="group" aria-label={t("Account")}>
+        <button type="button" disabled={busy} aria-pressed={!signup} onClick={() => switchMode(false)}>{t("Sign in")}</button>
+        <button type="button" disabled={busy} aria-pressed={signup} onClick={() => switchMode(true)}>{t("Create account")}</button>
+      </div>
       <h1>{t(signup ? "Create account" : "Sign in")}</h1>
       <form className="account-form" onSubmit={submit}>
         {signup && (
@@ -91,13 +100,10 @@ export function AccountForm({ googleEnabled, googleFailed }) {
         <button className="btn btn--block" disabled={busy}>{t(signup ? "Create account" : "Sign in")}</button>
       </form>
       {googleEnabled && (
-        <button className="btn btn--block" onClick={signInWithGoogle} disabled={busy}>
+        <button className="btn btn--block btn--outline" onClick={signInWithGoogle} disabled={busy}>
           {t("Continue with Google")}
         </button>
       )}
-      <button className="account-link" disabled={busy} onClick={() => { setSignup(!signup); setError(""); }}>
-        {t(signup ? "Already have an account? Sign in" : "New here? Create an account")}
-      </button>
     </>
   );
 }

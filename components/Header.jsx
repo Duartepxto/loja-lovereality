@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { LanguageSelect } from "./LanguageSelect";
 import { Icon } from "./icons";
-import { autumnCollection, autumnLookbookPath } from "@/lib/autumn-campaign";
+import { autumnCollection, autumnCollectionBanner, autumnLookbookPath } from "@/lib/autumn-campaign";
 
 export function Header({ onOpenCart, cartCount, favCount, categories, collections }) {
   const { href, t } = useLanguage();
@@ -46,7 +46,7 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
   }, [panel]);
   const campaign = collections.find(c => c.slug === autumnCollection);
   return (
-    <header className="header shop-header" ref={header} onPointerLeave={e => { if (e.pointerType === "mouse" && panel !== "mobile") close(); }}>
+    <header className="header shop-header" ref={header} onPointerLeave={e => { if (e.pointerType === "mouse" && panel !== "mobile" && panel !== "search") close(); }}>
       <nav className="nav wrap" aria-label={t("Main navigation")}>
         <div className="nav__group" onKeyDown={e => {
           if (e.key !== "ArrowDown" || !e.target.dataset.panel) return;
@@ -59,14 +59,22 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
           <Link href={href("/collections")} data-panel="collections" onPointerEnter={e => hover(e, "collections")} className="nav__link" aria-expanded={panel === "collections"} onClick={close}>{t("Collections")}</Link>
         </div>
         <Link className="brand" href={href()} onClick={close}>LoveReality<sup>®</sup></Link>
-        <div className="nav__icons" onPointerEnter={e => { if (e.pointerType === "mouse") close(); }}>
+        <div className="nav__icons" onPointerEnter={e => { if (e.pointerType === "mouse" && panel !== "search") close(); }}>
+          <button type="button" className="icon-btn" aria-label={t("Search")} aria-expanded={panel === "search"} onClick={e => {
+            toggle(e, "search");
+            if (panel !== "search") requestAnimationFrame(() => header.current?.querySelector('input[type="search"]')?.focus());
+          }}><Icon.search /></button>
           <LanguageSelect />
           <Link className="icon-btn account-icon" href={href("/account")} onClick={close} aria-label={t("Account")}><Icon.user /></Link>
           <Link className="icon-btn" href={href("/wishlist")} onClick={close} aria-label={t("Wishlist")}><Icon.heart />{favCount > 0 && <span className="cart-count">{favCount}</span>}</Link>
           <button className="icon-btn" aria-label={t("Cart")} onClick={() => {close(); onOpenCart();}}><Icon.bag />{cartCount > 0 && <span className="cart-count">{cartCount}</span>}</button>
         </div>
       </nav>
-      {panel && <nav className="shop-menu" aria-label={t("Menu")}>
+      {panel === "search" && <form className="shop-menu header-search" action={href("/catalog")}>
+        <input aria-label={t("Search")} placeholder={t("Search")} type="search" name="q" maxLength={100} required />
+        <button type="submit" className="btn">{t("Search")}</button>
+      </form>}
+      {panel && panel !== "search" && <nav className="shop-menu" aria-label={t("Menu")}>
         {(panel === "shop" || panel === "mobile") && <section><h2>{t("Category")}</h2>
           <div className="menu-categories">{categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}</div>
           <Link className="menu-all" href={href("/catalog")} onClick={close}>{t("View all")} ↗</Link>
@@ -80,6 +88,12 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
           {campaign && <Link href={href(autumnLookbookPath)} onClick={close}>Lookbook ↗</Link>}
           <Link className="menu-all" href={href("/collections")} onClick={close}>{t("View all")} ↗</Link>
         </section>}
+        {campaign && panel === "shop" && <Link className="menu-campaign" href={href("/collections/" + campaign.slug)} onClick={close}>
+          <img src="/autumn/ultima-volta/chapeus.webp" alt="" /><span>Última Volta ↗</span>
+        </Link>}
+        {campaign && panel === "collections" && <Link className="menu-campaign" href={href(autumnLookbookPath)} onClick={close}>
+          <img src={autumnCollectionBanner} alt="" /><span>Lookbook ↗</span>
+        </Link>}
         {panel === "mobile" && <Link href={href("/account")} onClick={close}>{t("Account")}</Link>}
       </nav>}
     </header>

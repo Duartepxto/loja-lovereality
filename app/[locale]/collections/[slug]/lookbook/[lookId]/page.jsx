@@ -40,13 +40,13 @@ export default async function LookPage({ params }) {
         <section className="look-page__pieces" aria-labelledby="look-pieces">
           <h2 id="look-pieces">{copy.pieces}</h2>
           {pieces.length ? (
-            <ul>
+            <ul className="look-pieces-grid">
               {pieces.map(product => (
                 <li key={product.id}>
                   <Link href={localePath(locale, "/products/" + product.id)}>
                     <ProductImage product={product} />
                     <span><strong>{product.name}</strong><span>{price.format(product.priceCents / 100)}</span></span>
-                    <span aria-hidden="true">↗</span>
+
                   </Link>
                 </li>
               ))}
