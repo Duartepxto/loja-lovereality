@@ -11,7 +11,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 
 import { autumnHero } from "@/lib/autumn-media";
-import { autumnCollection, autumnCollectionBanner, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
+import { autumnCollection, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
 
 function ProductGrid({ products, favs, onFav }) {
   return (
@@ -88,7 +88,7 @@ export function Home({ products, collections }) {
       <section className="hero hero--autumn">
         <div className="hero-diptych">
           <img src="/autumn/ultima-volta/abertura-look.webp" alt={{ pt: "Malha creme e ganga escura num portal de azulejos", en: "Cream knitwear and dark denim in a tiled doorway", es: "Punto crema y vaqueros oscuros en un portal de azulejos" }[locale]} fetchPriority="high" />
-          <img src="/autumn/ultima-volta/abertura-detalhe.webp" alt={{ pt: "Pormenor de malha e casaco verde", en: "Close-up of knitwear and a green jacket", es: "Detalle de punto y chaqueta verde" }[locale]} />
+          <img src="/autumn/ultima-volta/abertura-detalhe.webp" alt={{ pt: "Pormenor de malha e casaco verde", en: "Close-up of knitwear and a green jacket", es: "Detalle de punto y chaqueta verde" }[locale]} loading="lazy" />
         </div>
         <div className="hero__overlay">
           <h1 className="hero__title">Última Volta</h1>
@@ -229,30 +229,6 @@ function setCartHoverOrigin(event) {
   button.style.setProperty("--cart-hover-x", x + "px");
   button.style.setProperty("--cart-hover-y", y + "px");
   button.style.setProperty("--cart-hover-radius", radius + "px");
-}
-
-function ProductCampaignLinks({ products }) {
-  const { href, locale } = useLanguage();
-  const caps = products.find(product => product.id === "ponto-cap");
-  const [heading, capsLabel] = {
-    pt: ["Explorar a campanha", "Bonés"],
-    en: ["Explore the campaign", "Caps"],
-    es: ["Explorar la campaña", "Gorras"],
-  }[locale];
-
-  if (!caps) return null;
-  return (
-    <nav className="look-pair product-campaign-links" aria-label={heading}>
-      <Link href={href("/collections/" + autumnCollection)}>
-        <img src={autumnCollectionBanner} alt="" loading="lazy" />
-        <span>Última Volta</span>
-      </Link>
-      <Link href={href("/catalog/" + caps.categorySlug)}>
-        <img src="/autumn/ultima-volta/chapeus.webp" alt="" loading="lazy" />
-        <span>{capsLabel}</span>
-      </Link>
-    </nav>
-  );
 }
 
 export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
@@ -402,12 +378,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
           </button>
         </div>
       )}
-      {categoryProducts.length > 0 && (
-        <>
-          <ShopCategories products={categoryProducts} />
-          <ProductCampaignLinks products={categoryProducts} />
-        </>
-      )}
+      {categoryProducts.length > 0 && <ShopCategories products={categoryProducts} />}
     </main>
   );
 }

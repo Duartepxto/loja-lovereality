@@ -1,6 +1,6 @@
 # Última Volta
 
-Campanha de demonstração para a coleção Outono 26 da LoveReality. A página inicial abre com dois painéis fotográficos, um look de corpo inteiro à porta de um edifício de azulejos e um pormenor de malha e casaco verde. A paragem de elétrico introduz a coleção e os retratos de corpo inteiro permitem explorar cada conjunto.
+Campanha de demonstração para a coleção Outono 26 da LoveReality. Em desktop, a página inicial abre com um retrato de corpo inteiro à porta de um edifício de azulejos e um pormenor de malha e casaco verde. Em mobile, abre com o retrato vertical. A paragem de elétrico introduz a coleção e os retratos de corpo inteiro permitem explorar cada conjunto.
 
 ## Fotografias no site
 

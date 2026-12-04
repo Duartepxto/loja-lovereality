@@ -21,10 +21,13 @@ function MobileMenu({ categories, collections, campaign, onClose }) {
     <dialog ref={dialog} className="mobile-store-menu" aria-label={t("Menu")} onCancel={event => {
       event.preventDefault();
       onClose();
+    }} onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onClose();
     }}>
       <div className="mobile-store-menu__top">
         <span className="brand">LoveReality<sup>®</sup></span>
-        <LanguageSelect />
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t("Close")}><Icon.close /></button>
       </div>
       <nav className="mobile-store-menu__links" aria-label={t("Menu")}>
@@ -44,14 +47,17 @@ function MobileMenu({ categories, collections, campaign, onClose }) {
             <Link href={href("/collections")} onClick={onClose}>{t("View all")}</Link>
           </div>
         </details>
-        {campaign && <Link className="mobile-store-menu__campaign" href={href("/collections/" + campaign.slug)} onClick={onClose}>
-          <img src={autumnCollectionBanner} alt="" /><span>Última Volta</span>
-        </Link>}
+      </nav>
+      <div className="mobile-store-menu__footer">
         <div className="mobile-store-menu__account">
           <Link href={href("/account")} onClick={onClose}>{t("Account")}</Link>
           <Link href={href("/wishlist")} onClick={onClose}>{t("Wishlist")}</Link>
         </div>
-      </nav>
+        <div className="mobile-store-menu__locale">
+          <span>{t("Language")}</span>
+          <LanguageSelect />
+        </div>
+      </div>
     </dialog>
   );
 }
