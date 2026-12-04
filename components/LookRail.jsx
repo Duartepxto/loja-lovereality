@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { autumnLooks, autumnLookbookPath } from "@/lib/autumn-campaign";
@@ -14,27 +14,82 @@ const labels = {
 export function useRailDrag(rail) {
   const drag = useRef(null);
   const dragged = useRef(false);
-  function move(event) {
-    if (!drag.current || !event.buttons) return;
-    const distance = event.clientX - drag.current.x;
-    if (Math.abs(distance) < 6 && !dragged.current) return;
-    dragged.current = true;
-    rail.current.setPointerCapture(event.pointerId);
-    rail.current.scrollLeft = drag.current.left - distance;
+  const frame = useRef(0);
+
+  function stopMomentum() {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
   }
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  function move(event) {
+    const gesture = drag.current;
+    if (!gesture || !event.buttons) return;
+    const distance = event.clientX - gesture.startX;
+    if (Math.abs(distance) < 6 && !dragged.current) return;
+
+    if (!dragged.current) {
+      dragged.current = true;
+      rail.current.setPointerCapture(event.pointerId);
+    }
+    const now = performance.now();
+    const elapsed = Math.max(1, now - gesture.lastTime);
+    const speed = (gesture.lastX - event.clientX) / elapsed;
+    gesture.velocity = .4 * gesture.velocity + .6 * speed;
+    gesture.lastTime = now;
+    gesture.lastX = event.clientX;
+    rail.current.scrollLeft = gesture.startScroll - distance;
+  }
+
+  function release() {
+    const gesture = drag.current;
+    drag.current = null;
+    if (!gesture || !dragged.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (performance.now() - gesture.lastTime > 85) return;
+
+    const viewport = rail.current;
+    const limit = viewport.scrollWidth - viewport.clientWidth;
+    let position = viewport.scrollLeft;
+    let velocity = Math.max(-2.8, Math.min(2.8, gesture.velocity));
+    let last = performance.now();
+
+    function glide(now) {
+      const elapsed = Math.min(now - last, 32);
+      last = now;
+      position = Math.max(0, Math.min(limit, position + velocity * elapsed));
+      viewport.scrollLeft = position;
+      velocity *= Math.exp(-elapsed / 140);
+      if (Math.abs(velocity) > .035 && position > 0 && position < limit) {
+        frame.current = requestAnimationFrame(glide);
+      }
+    }
+
+    frame.current = requestAnimationFrame(glide);
+  }
+
   return {
     handlers: {
       onPointerDown(event) {
+        stopMomentum();
         dragged.current = false;
         if (event.pointerType === "mouse" && event.button === 0) {
-          drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
+          drag.current = {
+            startX: event.clientX,
+            startScroll: event.currentTarget.scrollLeft,
+            lastX: event.clientX,
+            lastTime: performance.now(),
+            velocity: 0,
+          };
         }
       },
+      onWheel: stopMomentum,
       onPointerMove: move,
-      onPointerUp() { drag.current = null; },
+      onPointerUp: release,
       onPointerCancel() { drag.current = null; },
       onPointerLeave() { if (!dragged.current) drag.current = null; },
     },
+    stopMomentum,
     preventDragClick(event) {
       if (event.detail && dragged.current) event.preventDefault();
     },
@@ -45,8 +100,9 @@ export function LookRail() {
   const { locale, href } = useLanguage();
   const [previous, next] = labels[locale];
   const rail = useRef(null);
-  const { handlers, preventDragClick } = useRailDrag(rail);
+  const { handlers, preventDragClick, stopMomentum } = useRailDrag(rail);
   function step(direction) {
+    stopMomentum();
     rail.current.scrollBy({ left: direction * (rail.current.firstElementChild.offsetWidth + parseFloat(getComputedStyle(rail.current).columnGap)),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }

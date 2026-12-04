@@ -8,6 +8,7 @@ import { MotionConfig } from "framer-motion";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
 import { autumnCollection } from "@/lib/autumn-campaign";
+import { StoreLoadingProvider } from "./StoreIntro";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Toast } from "@/components/Toast";
@@ -137,30 +138,33 @@ export default function App({ children, products, categories, collections, accou
   return (
     <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts: hasAutumnCollection ? products : [] }}>
       <MotionConfig reducedMotion="user">
-        <Marquee />
-        <Header
-          key={pathname}
-          onOpenCart={() => setCartOpen(true)}
-          cartCount={cartCount}
-          favCount={products.filter((item) => favs.has(item.id)).length}
-          categories={categories}
-          collections={collections}
-        />
+        <StoreLoadingProvider>
+          <Marquee />
+          <Header
+            key={pathname}
+            overlayOnHome={pathname === href()}
+            onOpenCart={() => setCartOpen(true)}
+            cartCount={cartCount}
+            favCount={products.filter((item) => favs.has(item.id)).length}
+            categories={categories}
+            collections={collections}
+          />
 
-        {children}
+          {children}
 
-        <Footer showCommunity={hasAutumnCollection} />
+          <Footer showCommunity={hasAutumnCollection} />
 
-        <CartDrawer
-          open={cartOpen}
-          onClose={() => setCartOpen(false)}
-          items={items}
-          onQty={changeQty}
-          onRemove={removeItem}
-          onNav={navigate}
-        />
+          <CartDrawer
+            open={cartOpen}
+            onClose={() => setCartOpen(false)}
+            items={items}
+            onQty={changeQty}
+            onRemove={removeItem}
+            onNav={navigate}
+          />
 
-        <Toast msg={toast} />
+          <Toast msg={toast} />
+        </StoreLoadingProvider>
       </MotionConfig>
     </StorefrontContext.Provider>
   );

@@ -34,11 +34,14 @@ export default async function LookPage({ params }) {
   return (
     <main className="look-page wrap">
       <Link className="look-page__back" href={localePath(locale, `${autumnLookbookPath}#${look.id}`)}>← {copy.back}</Link>
-      <h1 className="display">{look.title[locale]}</h1>
+
       <div className="look-page__layout">
-        <img className="look-page__portrait" src={look.image} alt={look.alt[locale]} fetchPriority="high" />
+        <figure className="look-page__photo">
+          <img className="look-page__portrait" src={look.image} alt={look.alt[locale]} fetchPriority="high" />
+        </figure>
         <section className="look-page__pieces" aria-labelledby="look-pieces">
-          <h2 id="look-pieces">{copy.pieces}</h2>
+          <h1 className="display">{look.title[locale]}</h1>
+          <h2 id="look-pieces">{copy.pieces} <span className="look-page__count">{pieces.length}</span></h2>
           {pieces.length ? (
             <ul className="look-pieces-grid">
               {pieces.map(product => (
@@ -46,7 +49,6 @@ export default async function LookPage({ params }) {
                   <Link href={localePath(locale, "/products/" + product.id)}>
                     <ProductImage product={product} />
                     <span><strong>{product.name}</strong><span>{price.format(product.priceCents / 100)}</span></span>
-
                   </Link>
                 </li>
               ))}

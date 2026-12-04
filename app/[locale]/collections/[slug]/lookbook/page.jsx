@@ -14,17 +14,17 @@ export default async function LookbookPage({ params }) {
   if (!collection) notFound();
 
   return (
-    <main className="section wrap">
+    <main className="lookbook-index wrap">
       <div className="plp__head">
         <Link className="eyebrow" href={localePath(locale, `/collections/${autumnCollection}`)}>{collection.name}</Link>
-        <h1>Última Volta</h1>
+        <h1>Lookbook</h1>
       </div>
       <div className="autumn-lookbook">
         {autumnLooks.map((look, index) => (
           <article className="autumn-look" key={look.id} id={look.id}>
             <Link href={localePath(locale, `${autumnLookbookPath}/${look.id}`)}>
               <img src={look.image} alt="" loading={index === 0 ? "eager" : "lazy"} />
-              <h2>{look.title[locale]} <span aria-hidden="true">↗</span></h2>
+              <h2>{look.title[locale]}</h2>
             </Link>
           </article>
         ))}

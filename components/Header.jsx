@@ -7,9 +7,10 @@ import { LanguageSelect } from "./LanguageSelect";
 import { Icon } from "./icons";
 import { autumnCollection, autumnCollectionBanner, autumnLookbookPath } from "@/lib/autumn-campaign";
 
-export function Header({ onOpenCart, cartCount, favCount, categories, collections }) {
+export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categories, collections }) {
   const { href, t } = useLanguage();
   const [panel, setPanel] = useState(null);
+  const [atTop, setAtTop] = useState(false);
   const header = useRef(null);
   const trigger = useRef(null);
   const close = () => setPanel(null);
@@ -22,6 +23,14 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
     trigger.current = event.currentTarget;
     setPanel(panel === name ? null : name);
   }
+  useEffect(() => {
+    if (!overlayOnHome) return;
+    const update = () => setAtTop(window.scrollY <= 4);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [overlayOnHome]);
+
   useEffect(() => {
     if (!panel) return;
     function outside(event) {
@@ -46,7 +55,7 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
   }, [panel]);
   const campaign = collections.find(c => c.slug === autumnCollection);
   return (
-    <header className="header shop-header" ref={header} onPointerLeave={e => { if (e.pointerType === "mouse" && panel !== "mobile") close(); }}>
+    <header className={`header shop-header${overlayOnHome && atTop && !panel ? " shop-header--over-hero" : ""}`} ref={header} onPointerLeave={e => { if (e.pointerType === "mouse" && panel !== "mobile") close(); }}>
       <nav className="nav wrap" aria-label={t("Main navigation")}>
         <div className="nav__group" onKeyDown={e => {
           if (e.key !== "ArrowDown" || !e.target.dataset.panel) return;

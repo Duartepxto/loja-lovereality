@@ -1305,12 +1305,16 @@ body:has(.store-loader) { overflow: hidden; }
 .shop-category-section__prev { left: 8px; }
 .shop-category-section__next { right: 8px; }
 
-.home-arrivals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #e8e5df; }
-.home-arrivals img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; padding: 11% 10%; }
-.home-collection-link { background: var(--cream); }
-.home-collection-link a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; padding: clamp(24px, 4vw, 58px) clamp(16px, 4vw, 56px); }
-.home-collection-link strong { font: 700 clamp(28px, 4vw, 60px)/1 var(--font-display); color: var(--green-deep); }
-.home-collection-link span { font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.home-arrivals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-arrivals > a {
+  background: #d3bda5 url("/autumn/ultima-volta/fundo-estudio.webp") center / cover no-repeat;
+}
+.home-arrivals img {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: contain; padding: 11% 10%;
+  filter: drop-shadow(4px 9px 9px rgb(65 41 28 / .23));
+}
+.product-campaign-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.product-campaign-links a { aspect-ratio: 1; }
 .product-page > .shop-category-section { margin-top: clamp(24px, 4vw, 60px); }
 .product-page + .community { margin-top: 0; }
 .home-arrivals a:focus-visible { outline-offset: -4px; }
@@ -1343,3 +1347,49 @@ body:has(.store-loader) { overflow: hidden; }
   .home-arrivals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .store-home + .community { margin-top: 0; }
+
+.product-add.btn::before {
+  transform: none;
+  clip-path: circle(0 at var(--cart-hover-x, 50%) var(--cart-hover-y, 50%));
+  transition: clip-path 420ms var(--ease);
+}
+.product-add.btn:hover:not(:disabled)::before,
+.product-add.btn:focus-visible::before {
+  clip-path: circle(var(--cart-hover-radius, 150%) at var(--cart-hover-x, 50%) var(--cart-hover-y, 50%));
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-add.btn::before { transition: none; }
+}
+
+@media (pointer: fine) {
+  .shop-categories { scroll-snap-type: none; }
+}
+.store-home .hero { margin-top: calc(-1 * var(--header-h)); height: calc(100svh - var(--bar-h)); }
+.shop-header--over-hero {
+  color: #fff;
+  background: linear-gradient(rgb(20 20 16 / .55), transparent);
+  border-color: transparent;
+}
+.shop-header--over-hero .cart-count { color: var(--ink); background: var(--cream); }
+
+.lookbook-index { padding-block: 18px 26px; }
+.lookbook-index .plp__head { margin: 0 0 14px; align-items: baseline; flex-direction: row-reverse; justify-content: space-between; }
+.lookbook-index .autumn-lookbook { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 2px; }
+.lookbook-index .autumn-look img { aspect-ratio: 2 / 3; }
+.lookbook-index .autumn-look h2 { font: 600 clamp(14px, 1.4vw, 22px)/1.15 var(--font-display); letter-spacing: -.025em; padding: 6px 5px 4px; }
+.lookbook-index .autumn-look a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+
+.look-page { max-width: 1440px; padding-block: 12px 28px; }
+.look-page__back { margin-bottom: 12px; }
+.look-page__layout { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(12px, 3vw, 48px); align-items: center; }
+.look-page__photo { margin: 0; background: var(--cream-2); }
+.look-page__portrait { background: transparent; }
+.look-page h1 { font-size: clamp(26px, 3.5vw, 54px); margin: 0 0 22px; }
+.look-page__pieces h2 { font-size: clamp(15px, 1.45vw, 21px); margin-bottom: 9px; }
+.look-page__count { font: 500 .65em var(--font-body); color: var(--ink-soft); vertical-align: super; }
+.look-pieces-grid .product-photo { aspect-ratio: 2 / 3; }
+@media (max-width: 760px) {
+  .lookbook-index .autumn-lookbook { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .look-page__layout { grid-template-columns: minmax(0, 1fr); }
+  .look-page h1 { margin-bottom: 12px; }
+}

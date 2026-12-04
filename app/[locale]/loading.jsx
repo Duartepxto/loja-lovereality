@@ -1,5 +1,5 @@
-import { LoaderMark } from "@/components/StoreIntro";
+import { StoreLoading } from "@/components/StoreIntro";
 
 export default function Loading() {
-  return <LoaderMark />;
+  return <StoreLoading />;
 }

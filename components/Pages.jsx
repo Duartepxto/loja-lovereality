@@ -10,7 +10,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 
 import { autumnHero } from "@/lib/autumn-media";
-import { autumnCollection, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
+import { autumnCollection, autumnCollectionBanner, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
 
 function ProductGrid({ products, favs, onFav }) {
   return (
@@ -34,7 +34,7 @@ const categoryLooks = [
 function ShopCategories({ products }) {
   const { href, locale } = useLanguage();
   const rail = useRef(null);
-  const { handlers, preventDragClick } = useRailDrag(rail);
+  const { handlers, preventDragClick, stopMomentum } = useRailDrag(rail);
   const entries = categoryLooks.flatMap(([productId, lookId, name]) => {
     const product = products.find(item => item.id === productId);
     const look = autumnLooks.find(item => item.id === lookId);
@@ -46,6 +46,7 @@ function ShopCategories({ products }) {
     es: ["Comprar por categoría", "Categorías anteriores", "Más categorías"],
   }[locale];
   function step(direction) {
+    stopMomentum();
     const viewport = rail.current;
     const distance = (viewport.firstElementChild?.offsetWidth ?? 0) + 1;
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
@@ -113,12 +114,6 @@ export function Home({ products, collections }) {
             ))}
           </div>
           <LookRail />
-          <div className="home-collection-link">
-            <Link href={href("/collections/" + collection.slug)}>
-              <strong>Última Volta</strong>
-              <span>{{ pt: "Ver coleção", en: "Explore the collection", es: "Ver colección" }[locale]}</span>
-            </Link>
-          </div>
         </>
       )}
     </main>
@@ -202,6 +197,41 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
         {list.length === 0 && <p className="plp__empty">{t(emptyMessage)}</p>}
       </div>
     </main>
+  );
+}
+
+function setCartHoverOrigin(event) {
+  const button = event.currentTarget;
+  const { left, top, width, height } = button.getBoundingClientRect();
+  const x = event.clientX - left;
+  const y = event.clientY - top;
+  const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 1;
+  button.style.setProperty("--cart-hover-x", x + "px");
+  button.style.setProperty("--cart-hover-y", y + "px");
+  button.style.setProperty("--cart-hover-radius", radius + "px");
+}
+
+function ProductCampaignLinks({ products }) {
+  const { href, locale } = useLanguage();
+  const caps = products.find(product => product.id === "ponto-cap");
+  const [heading, capsLabel] = {
+    pt: ["Explorar a campanha", "Bonés"],
+    en: ["Explore the campaign", "Caps"],
+    es: ["Explorar la campaña", "Gorras"],
+  }[locale];
+
+  if (!caps) return null;
+  return (
+    <nav className="look-pair product-campaign-links" aria-label={heading}>
+      <Link href={href("/collections/" + autumnCollection)}>
+        <img src={autumnCollectionBanner} alt="" loading="lazy" />
+        <span>Última Volta</span>
+      </Link>
+      <Link href={href("/catalog/" + caps.categorySlug)}>
+        <img src="/autumn/ultima-volta/chapeus.webp" alt="" loading="lazy" />
+        <span>{capsLabel}</span>
+      </Link>
+    </nav>
   );
 }
 
@@ -294,7 +324,8 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
             </p>
             <div className="pdp__cta">
               <button
-                className="btn btn--block btn--lg"
+                className="btn btn--block btn--lg product-add"
+                onPointerEnter={setCartHoverOrigin}
                 disabled={!selected || selected.stock <= 0}
                 onClick={() => onAdd(selected.sku)}
               >
@@ -320,7 +351,12 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
           </div>
         </div>
       </div>
-      {categoryProducts.length > 0 && <ShopCategories products={categoryProducts} />}
+      {categoryProducts.length > 0 && (
+        <>
+          <ShopCategories products={categoryProducts} />
+          <ProductCampaignLinks products={categoryProducts} />
+        </>
+      )}
     </main>
   );
 }
