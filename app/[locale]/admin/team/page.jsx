@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TeamForm } from "@/components/TeamForm";
 import { getAuthServices, getSession } from "@/lib/auth.server";
@@ -26,17 +25,20 @@ export default async function TeamPage({ params }) {
   });
 
   return (
-    <main className="section">
-      <div className="wrap">
-        <div className="account-panel">
-          <h1>{t("Manage team")}</h1>
+    <main>
+      <header className="workspace-heading"><h1>{t("Manage team")}</h1></header>
+      <div className="workspace-team">
+        <ul className="workspace-card workspace-members">
+          {[session.user, ...team].map((member, index) => (
+            <li key={member.id}>
+              <span><strong>{member.name}</strong><small>{member.email}</small></span>
+              <span className="workspace-status">{t(index === 0 ? "Store owner" : "Administrator")}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="workspace-card workspace-team__editor">
+          <h2>{t("Manage administrator access")}</h2>
           <TeamForm action={changeAdminAccess} />
-          {team.length ? (
-            <ul>
-              {team.map((member) => <li key={member.id}>{member.name} · {member.email}</li>)}
-            </ul>
-          ) : <p>{t("No administrators yet.")}</p>}
-          <Link className="account-link" href={localePath(locale, "/admin")}>{t("Store management")}</Link>
         </div>
       </div>
     </main>

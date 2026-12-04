@@ -135,11 +135,15 @@ export default function App({ children, products, categories, collections, accou
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
 
   const categoryProducts = collections.some(collection => collection.slug === autumnCollection) ? products : [];
+  const standalone = ["/account", "/admin", "/orders"].some((route) => {
+    const root = href(route);
+    return pathname === root || pathname?.startsWith(root + "/");
+  });
   return (
     <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts, shopCategories: categories }}>
       <MotionConfig reducedMotion="user">
         <StoreLoadingProvider>
-          <Marquee />
+          {!standalone && <><Marquee />
           <Header
             key={pathname}
             overlayOnHome={pathname === href()}
@@ -148,20 +152,21 @@ export default function App({ children, products, categories, collections, accou
             favCount={products.filter((item) => favs.has(item.id)).length}
             categories={categories}
             collections={collections}
-          />
+          /></>}
 
           {children}
 
-          <Footer communityProducts={categoryProducts} />
-
-          <CartDrawer
-            open={cartOpen}
-            onClose={() => setCartOpen(false)}
-            items={items}
-            onQty={changeQty}
-            onRemove={removeItem}
-            onNav={navigate}
-          />
+          {!standalone && <>
+            <Footer communityProducts={categoryProducts} />
+            <CartDrawer
+              open={cartOpen}
+              onClose={() => setCartOpen(false)}
+              items={items}
+              onQty={changeQty}
+              onRemove={removeItem}
+              onNav={navigate}
+            />
+          </>}
 
           <Toast msg={toast} />
         </StoreLoadingProvider>

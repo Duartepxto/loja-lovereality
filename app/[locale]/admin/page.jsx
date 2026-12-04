@@ -19,19 +19,26 @@ export default async function AdminPage({ params }) {
   if (!session) redirect(localePath(locale, "/account"));
   if (!canManageStore(session.user.role)) notFound();
 
+  const sections = [
+    ["/admin/catalog", "Manage catalog", "Products, variants and stock"],
+    ["/admin/orders", "Manage orders", "Track shipments and returns"],
+  ];
+  if (session.user.role === "OWNER") sections.push(["/admin/team", "Manage team", "Manage administrator access"]);
+
   return (
-    <main className="section">
-      <div className="wrap">
-        <div className="account-panel">
-          <h1>{t("Store management")}</h1>
-          <p>{t(session.user.role === "OWNER" ? "Store owner" : "Administrator")}</p>
-          <Link className="account-link" href={localePath(locale, "/admin/catalog")}>{t("Manage catalog")}</Link>
-          <Link className="account-link" href={localePath(locale, "/admin/orders")}>{t("Manage orders")}</Link>
-          {session.user.role === "OWNER" && (
-            <Link className="account-link" href={localePath(locale, "/admin/team")}>{t("Manage team")}</Link>
-          )}
-          <Link className="account-link" href={localePath(locale, "/account")}>{t("Account")}</Link>
-        </div>
+    <main>
+      <header className="workspace-heading">
+        <h1>{t("Store management")}</h1>
+        <p>{session.user.name} · {t(session.user.role === "OWNER" ? "Store owner" : "Administrator")}</p>
+      </header>
+      <div className="workspace-sections">
+        {sections.map(([path, title, description]) => (
+          <Link key={path} className="workspace-card workspace-section-link" href={localePath(locale, path)}>
+            <span aria-hidden="true">↗</span>
+            <strong>{t(title)}</strong>
+            <small>{t(description)}</small>
+          </Link>
+        ))}
       </div>
     </main>
   );

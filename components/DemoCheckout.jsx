@@ -24,7 +24,9 @@ export function DemoCheckout({ action, customer, addresses }) {
         if (result.clearGuest) {
           try { sessionStorage.removeItem("lovereality-cart-v2"); } catch {}
         }
-        window.location.assign(result.path);
+        const order = new URL(result.path, window.location.origin);
+        order.searchParams.set("confirmation", "1");
+        window.location.assign(order);
       }
       return result;
     } catch {

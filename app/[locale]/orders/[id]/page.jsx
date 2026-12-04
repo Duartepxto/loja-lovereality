@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogForm } from "@/components/CatalogForm";
+import { OrderConfirmation } from "@/components/OrderConfirmation";
 import { OrderJourney } from "@/components/OrderJourney";
 import { OrderProgressRefresh } from "@/components/OrderProgressRefresh";
 import { localePath } from "@/lib/locales.mjs";
@@ -14,7 +15,7 @@ export const metadata = { robots: { index: false, follow: false }, referrer: "no
 
 export default async function OrderPage({ params, searchParams }) {
   const { locale, id } = await params;
-  const { access } = await searchParams;
+  const { access, confirmation } = await searchParams;
   const key = typeof access === "string" ? access : "";
   const order = await readAccessibleOrder(id, key);
   if (!order) notFound();
@@ -29,9 +30,13 @@ export default async function OrderPage({ params, searchParams }) {
   return (
     <main className="section section--tight">
       <div className="wrap catalog-admin order-page">
+        {confirmation === "1" && deliveryStages.includes(order.status) && (
+          <OrderConfirmation reference={order.id.slice(0, 8).toUpperCase()} />
+        )}
         <header className="catalog-admin-heading">
           <h1>{t("Order details")}</h1>
           <p className="order-page__reference">{order.id}</p>
+          {order.trackingCode?.startsWith("LR-DEMO-") && <span className="workspace-status">{t("Sample order")}</span>}
           {!order.userId && <p>{t("Save the private address of this page to track your guest order.")}</p>}
         </header>
         <OrderJourney order={order} locale={locale} t={t} />

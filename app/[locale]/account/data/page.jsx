@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth.server";
 import { getCommerceDatabase } from "@/lib/commerce.server";
@@ -26,8 +25,7 @@ export default async function AccountDataPage({ params }) {
   return (
     <main className="section">
       <div className="wrap catalog-admin">
-        <Link className="account-link" href={localePath(locale, "/account")}>{t("Account")}</Link>
-        <h1>{t("Addresses and data")}</h1>
+        <header className="workspace-heading"><h1>{t("Addresses and data")}</h1></header>
         {database ? (
           <>
             <section className="catalog-details-section">
