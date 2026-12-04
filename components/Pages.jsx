@@ -7,26 +7,26 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Placeholder } from "@/components/Placeholder";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
-import { Stagger } from "@/components/Reveal";
+
 import { autumnHero } from "@/lib/autumn-media";
 import { autumnCollection, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
 
 function ProductGrid({ products, favs, onFav }) {
   return (
-    <Stagger className="grid-products">
+    <div className="grid-products">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} isFav={favs.has(product.id)} onFav={onFav} />
       ))}
-    </Stagger>
+    </div>
   );
 }
 
 export function Home({ products, collections, favs, onFav }) {
-  const { href, t } = useLanguage();
+  const { href, t, locale } = useLanguage();
   const collection = collections[0];
   const featured = products.filter((product) => product.featured).slice(0, 4);
   return (
-    <main>
+    <main className="store-home">
       <section className="hero hero--autumn">
         <img className="hero__campaign" src={autumnHero} alt="" width="1536" height="1024" fetchPriority="high" />
         <div className="hero__overlay">
@@ -48,6 +48,12 @@ export function Home({ products, collections, favs, onFav }) {
           <ProductGrid products={products.slice(0, 4)} favs={favs} onFav={onFav} />
         </div>
       </section>
+      {collections.some(c => c.slug === autumnCollection) && <div className="look-pair">
+        {autumnLooks.map(look => <Link key={look.id} href={href(autumnLookbookPath + "#" + look.id)}>
+          <img loading="lazy" src={look.image} alt={look.alt[locale]} />
+          <span><small>Lookbook</small>{look.title[locale]} ↗</span>
+        </Link>)}
+      </div>}
       {featured.length > 0 && (
         <section className="section">
           <div className="wrap">
@@ -63,16 +69,41 @@ export function Home({ products, collections, favs, onFav }) {
   );
 }
 
+const catalogLabels = {
+  pt: { filters: "Filtros", clear: "Limpar filtros", pieces: "Artigos" },
+  en: { filters: "Filters", clear: "Clear filters", pieces: "Items" },
+  es: { filters: "Filtros", clear: "Borrar filtros", pieces: "Artículos" },
+};
+
+export function Wishlist({ products, favs, onFav }) {
+  const { href, t, locale } = useLanguage();
+  return <main className="saved-page">
+    <div className="saved-head"><h1>{t("Wishlist")}</h1>
+      <span>{catalogLabels[locale].pieces} ({products.length})</span>
+    </div>
+    {products.length ? <ProductGrid products={products} favs={favs} onFav={onFav} /> :
+      <section className="saved-empty"><img src={autumnLooks[0].image} alt="" />
+        <div><h2>{t("No saved favorites yet.")}</h2><Link className="btn" href={href("/catalog")}>{t("Start Shopping")}</Link></div>
+      </section>}
+  </main>;
+}
+
 export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, search, favs, onFav, intro }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const labels = catalogLabels[locale];
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState("");
   const [color, setColor] = useState("");
+  const [size, setSize] = useState("");
+  const activeFilters = [category, color, size].filter(Boolean).length;
+  const sizes = [...new Set(products.flatMap(product => product.variants.map(variant => variant.size)))];
   const [sort, setSort] = useState("Featured");
   const categories = new Map(products.map((product) => [product.categorySlug, product.cat]));
   const colors = new Map(products.flatMap((product) => product.colors.map((item) => [item.code, item.label])));
   const list = products.filter((product) => (
     (!category || product.categorySlug === category)
     && (!color || product.colors.some((item) => item.code === color))
+    && (!size || product.variants.some(variant => variant.size === size && variant.stock > 0 && (!color || variant.colorCode === color)))
   ));
   if (sort === "Price: low to high") list.sort((a, b) => a.priceCents - b.priceCents);
   if (sort === "Price: high to low") list.sort((a, b) => b.priceCents - a.priceCents);
@@ -89,6 +120,12 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
         )}
         {products.length > 0 && (
           <div className="plp__filters">
+            <button type="button" className="filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{labels.filters} {activeFilters > 0 && ("(" + activeFilters + ")")} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>
+            <span className="result-count" aria-live="polite">{labels.pieces} ({list.length})</span>
+            <select className="sort-btn" aria-label={t("Sort")} value={sort} onChange={(event) => setSort(event.target.value)}>
+              {["Featured", "Price: low to high", "Price: high to low"].map((item) => <option key={item} value={item}>{t(item)}</option>)}
+            </select>
+            {filtersOpen && <div className="filter-options">
             {filterable && categories.size > 1 && (
               <select className="sort-btn" aria-label={t("Category")} value={category} onChange={(event) => setCategory(event.target.value)}>
                 <option value="">{t("All categories")}</option>
@@ -101,9 +138,12 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
                 {[...colors].map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
             )}
-            <select className="sort-btn" aria-label={t("Sort")} value={sort} onChange={(event) => setSort(event.target.value)}>
-              {["Featured", "Price: low to high", "Price: high to low"].map((item) => <option key={item} value={item}>{t(item)}</option>)}
-            </select>
+              {sizes.length > 0 && <select className="sort-btn" aria-label={t("Size")} value={size} onChange={event => setSize(event.target.value)}>
+                <option value="">{t("Size")}</option>
+                {sizes.map(value => <option key={value} value={value}>{value === "ONE" ? t("One size") : value}</option>)}
+              </select>}
+              <button type="button" disabled={!activeFilters} onClick={() => {setColor(""); setCategory(""); setSize("");}}>{labels.clear}</button>
+            </div>}
           </div>
         )}
         <ProductGrid products={list} favs={favs} onFav={onFav} />

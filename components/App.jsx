@@ -7,11 +7,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
-import { MobileSheet } from "@/components/MobileSheet";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Toast } from "@/components/Toast";
-import { Home, Collection, Product, CollectionsPage } from "@/components/Pages";
+import { Home, Collection, Product, CollectionsPage, Wishlist } from "@/components/Pages";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSessionState } from "@/lib/useSessionState";
 import { changeCustomerShop } from "@/lib/customer-shop.actions";
@@ -23,7 +22,6 @@ export default function App({ children, products, categories, collections, accou
   const pathname = usePathname();
   const { href, t } = useLanguage();
   const [cartOpen, setCartOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [guestCart, setCart, cartLoaded] = useSessionState("lovereality-cart-v2", []);
   const [guestFavorites, setFavoriteIds, favoritesLoaded] = useSessionState("lovereality-favorites-v1", []);
   const [customerShop, setCustomerShop] = useState(accountState);
@@ -80,7 +78,6 @@ export default function App({ children, products, categories, collections, accou
   }, [accountState, cartLoaded, favoritesLoaded, guestCart, guestFavorites]);
 
   const navigate = (destination) => {
-    setMenuOpen(false);
     if (destination === "home") router.push(href());
     else if (destination === "collections") router.push(href("/collections"));
     else if (destination === "wishlist") router.push(href("/wishlist"));
@@ -140,10 +137,8 @@ export default function App({ children, products, categories, collections, accou
       <MotionConfig reducedMotion="user">
         <Marquee />
         <Header
-          light={pathname === href()}
-          onNav={navigate}
+          key={pathname}
           onOpenCart={() => setCartOpen(true)}
-          onOpenMenu={() => setMenuOpen(true)}
           cartCount={cartCount}
           favCount={products.filter((item) => favs.has(item.id)).length}
           categories={categories}
@@ -162,7 +157,6 @@ export default function App({ children, products, categories, collections, accou
           onRemove={removeItem}
           onNav={navigate}
         />
-        <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} onNav={navigate} />
 
         <Toast msg={toast} />
       </MotionConfig>
@@ -182,7 +176,7 @@ export function StorefrontView({ view, title, products, product, collections, fi
   if (view === "collections") return <CollectionsPage collections={collections} />;
   if (view === "product") return <Product key={product.id} p={product} products={products} {...productActions} />;
   if (view === "wishlist") {
-    return <Collection title="Wishlist" emptyMessage="No saved favorites yet." products={products.filter((item) => favs.has(item.id))} {...productActions} />;
+    return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
   return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
 }

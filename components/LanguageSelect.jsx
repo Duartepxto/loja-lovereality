@@ -23,7 +23,7 @@ export function LanguageSelect() {
   return (
     <select className="language-select" aria-label={t("Language")} value={locale} onChange={changeLanguage}>
       {locales.map(({ code, language, label }) => (
-        <option key={code} value={code} lang={language}>{label}</option>
+        <option key={code} value={code} lang={language} aria-label={label}>{code.toUpperCase()}</option>
       ))}
     </select>
   );

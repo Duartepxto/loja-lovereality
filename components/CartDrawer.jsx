@@ -78,7 +78,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
                     <ProductImage product={it.product} />
                   </div>
                   <div>
-                    <div className="line-item__name">{it.product.name}</div>
+                    <Link className="line-item__name" href={href("/products/" + it.product.id)} onClick={onClose}>{it.product.name}</Link>
                     <div className="line-item__meta">
                       {price(it.product.priceCents / 100)} · {t("Size")} {it.variant.size === "ONE" ? t("One size") : it.variant.size} · {it.variant.color.label}
                     </div>
