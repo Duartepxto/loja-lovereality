@@ -14,8 +14,8 @@ export function DemoCheckout({ action, customer, addresses }) {
   const [country, setCountry] = useState("PT");
   const [region, setRegion] = useState("mainland");
   const address = addresses.find(({ id }) => id === selected);
-  const shipping = simulatorShipping(country, region);
   const subtotal = items.reduce((sum, item) => sum + item.product.priceCents * item.qty, 0);
+  const shipping = simulatorShipping(country, region, subtotal);
 
   const [state, submit, pending] = useActionState(async (previous, form) => {
     try {
@@ -94,7 +94,7 @@ export function DemoCheckout({ action, customer, addresses }) {
             ))}
           </ul>
           <p>{t("Subtotal")} · {price(subtotal / 100)}</p>
-          <p>{t("Demo shipping")} · {shipping === null ? "—" : price(shipping / 100)}</p>
+          <p aria-live="polite">{t("Demo shipping")} · {shipping === null ? "—" : shipping === 0 ? t("Free shipping") : price(shipping / 100)}</p>
           <p><strong>{t("Total")} · {shipping === null ? "—" : price((subtotal + shipping) / 100)}</strong></p>
           <button className="btn" disabled={pending || shipping === null}>
             {pending && <span className="button-progress" aria-hidden="true" />}

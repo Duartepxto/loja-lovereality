@@ -9,17 +9,23 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Placeholder } from "@/components/Placeholder";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
+import { QuickShop } from "@/components/QuickShop";
+import { mainlandFreeShippingCents } from "@/lib/delivery";
 
 import { autumnHero } from "@/lib/autumn-media";
 import { autumnCollection, autumnLookbookPath, autumnLooks } from "@/lib/autumn-campaign";
 
-function ProductGrid({ products, favs, onFav }) {
+function ProductGrid({ products, favs, onFav, onAdd }) {
+  const [quickProduct, setQuickProduct] = useState(null);
   return (
-    <div className="grid-products">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} isFav={favs.has(product.id)} onFav={onFav} />
-      ))}
-    </div>
+    <>
+      <div className="grid-products">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} isFav={favs.has(product.id)} onFav={onFav} onQuickShop={onAdd ? setQuickProduct : undefined} />
+        ))}
+      </div>
+      {quickProduct && <QuickShop product={quickProduct} onAdd={onAdd} onClose={() => setQuickProduct(null)} />}
+    </>
   );
 }
 
@@ -127,13 +133,13 @@ const catalogLabels = {
   es: { filters: "Filtros", clear: "Borrar filtros", pieces: "Artículos" },
 };
 
-export function Wishlist({ products, favs, onFav }) {
+export function Wishlist({ products, favs, onFav, onAdd }) {
   const { href, t, locale } = useLanguage();
   return <main className="saved-page">
     <div className="saved-head"><h1>{t("Wishlist")}</h1>
       <span>{catalogLabels[locale].pieces} ({products.length})</span>
     </div>
-    {products.length ? <ProductGrid products={products} favs={favs} onFav={onFav} /> :
+    {products.length ? <ProductGrid products={products} favs={favs} onFav={onFav} onAdd={onAdd} /> :
       <section className="saved-empty">
         <h2>{t("No saved favorites yet.")}</h2>
         <Link className="btn" href={href("/catalog")}>{t("Start Shopping")}</Link>
@@ -141,7 +147,7 @@ export function Wishlist({ products, favs, onFav }) {
   </main>;
 }
 
-export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, navigationCategories, search, favs, onFav, intro }) {
+export function Collection({ title, products, emptyMessage = "No pieces here yet — check back soon.", filterable = true, navigationCategories, search, favs, onFav, onAdd, intro }) {
   const { t, locale, href } = useLanguage();
   const labels = catalogLabels[locale];
   const pathname = usePathname();
@@ -151,6 +157,9 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
   const [size, setSize] = useState("");
   const activeFilters = [category, color, size].filter(Boolean).length;
   const sizes = [...new Set(products.flatMap(product => product.variants.filter(variant => variant.stock > 0).map(variant => variant.size)))];
+  const sizeOrder = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "ONE"];
+  sizes.sort((a, b) => ((sizeOrder.indexOf(a) + 1) || sizeOrder.length + 1)
+    - ((sizeOrder.indexOf(b) + 1) || sizeOrder.length + 1) || a.localeCompare(b, locale, { numeric: true }));
   const [sort, setSort] = useState("Featured");
   const categories = new Map(products.map((product) => [product.categorySlug, product.cat]));
   const colors = new Map(products.flatMap((product) => product.colors.map((item) => [item.code, item.label])));
@@ -177,12 +186,12 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
         {search?.query && <p className="catalog-query">{t("Search")}: <strong>{search.query}</strong></p>}
         {products.length > 0 && (
           <div className="plp__filters">
-            <button type="button" className="filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{labels.filters} {activeFilters > 0 && ("(" + activeFilters + ")")} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>
+            <button type="button" className="filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen(!filtersOpen)}>{labels.filters} {activeFilters > 0 && ("(" + activeFilters + ")")} <span aria-hidden="true">{filtersOpen ? "−" : "+"}</span></button>
             <span className="result-count" aria-live="polite">{labels.pieces} ({list.length})</span>
             <select className="sort-btn" aria-label={t("Sort")} value={sort} onChange={(event) => setSort(event.target.value)}>
               {["Featured", "Price: low to high", "Price: high to low"].map((item) => <option key={item} value={item}>{t(item)}</option>)}
             </select>
-            {filtersOpen && <div className="filter-options">
+            <div className="filter-options" id="catalog-filters" hidden={!filtersOpen}>
             {filterable && categories.size > 1 && (
               <select className="sort-btn" aria-label={t("Category")} value={category} onChange={(event) => setCategory(event.target.value)}>
                 <option value="">{t("All categories")}</option>
@@ -195,16 +204,12 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
                 {[...colors].map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
             )}
-              {sizes.length > 0 && <select className="sort-btn catalog-desktop-size" aria-label={t("Size")} value={size} onChange={event => setSize(event.target.value)}>
-                <option value="">{t("Size")}</option>
-                {sizes.map(value => <option key={value} value={value}>{value === "ONE" ? t("One size") : value}</option>)}
-              </select>}
               <button type="button" disabled={!activeFilters} onClick={() => {setColor(""); setCategory(""); setSize("");}}>{labels.clear}</button>
-            </div>}
+            </div>
           </div>
         )}
         {sizes.length > 0 && (
-          <div className="mobile-quick-sizes" role="group" aria-label={t("Size")}>
+          <div className="catalog-quick-sizes" role="group" aria-label={t("Size")}>
             <span>{t("Size")}</span>
             {sizes.map(value => (
               <button type="button" key={value} aria-pressed={size === value} onClick={() => setSize(size === value ? "" : value)}>
@@ -213,7 +218,11 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
             ))}
           </div>
         )}
-        <ProductGrid products={list} favs={favs} onFav={onFav} />
+        {(category || color) && <div className="catalog-applied" aria-label={t("Active filters")} role="group">
+          {category && <button type="button" onClick={() => setCategory("")} aria-label={t("Remove filter {filter}").replace("{filter}", categories.get(category))}>{categories.get(category)} <span aria-hidden="true">×</span></button>}
+          {color && <button type="button" onClick={() => setColor("")} aria-label={t("Remove filter {filter}").replace("{filter}", colors.get(color))}>{colors.get(color)} <span aria-hidden="true">×</span></button>}
+        </div>}
+        <ProductGrid products={list} favs={favs} onFav={onFav} onAdd={onAdd} />
         {list.length === 0 && <p className="plp__empty">{t(emptyMessage)}</p>}
       </div>
     </main>
@@ -235,7 +244,9 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
   const { href, locale, price, t } = useLanguage();
   const [color, setColor] = useState(p.colors[0]?.code);
   const [size, setSize] = useState(null);
+  const [activePhoto, setActivePhoto] = useState(0);
   const photoFrames = useRef([]);
+  const frameList = useRef(null);
   const purchaseArea = useRef(null);
   const inlinePurchase = useRef(null);
   const sizePicker = useRef(null);
@@ -284,6 +295,46 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
 
   const gallery = [...p.images];
   if (look && !gallery.some(image => image.url === look.image)) gallery.push({ url: look.image, alt: look.alt[locale] });
+  const photoCount = gallery.length;
+  useEffect(() => {
+    if (photoCount < 2) return;
+    const mobile = matchMedia("(max-width: 860px)");
+    let observer;
+    function observePhotos() {
+      observer?.disconnect();
+      const visible = new Map();
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, intersectionRatio }) => visible.set(target, intersectionRatio));
+        const best = photoFrames.current.slice(0, photoCount).reduce((winner, frame, index) => {
+          const ratio = visible.get(frame) ?? 0;
+          return ratio > winner.ratio ? { index, ratio } : winner;
+        }, { index: 0, ratio: 0 });
+        if (best.ratio > 0) setActivePhoto(best.index);
+      }, {
+        root: mobile.matches ? frameList.current : null,
+        rootMargin: mobile.matches ? "0px" : "-12% 0px -24% 0px",
+        threshold: [0, .15, .3, .45, .6, .75, .9, 1],
+      });
+      photoFrames.current.slice(0, photoCount).forEach(frame => { if (frame) observer.observe(frame); });
+    }
+    observePhotos();
+    mobile.addEventListener("change", observePhotos);
+    return () => {
+      observer.disconnect();
+      mobile.removeEventListener("change", observePhotos);
+    };
+  }, [photoCount]);
+
+  function showPhoto(index) {
+    const frame = photoFrames.current[index];
+    if (!frame) return;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    if (matchMedia("(max-width: 860px)").matches) {
+      frameList.current.scrollTo({ left: frame.offsetLeft, behavior });
+    } else {
+      frame.scrollIntoView({ block: "start", behavior });
+    }
+  }
   const productCopy = {
     pt: { details: "Detalhes da peça", sizes: "Tamanhos e disponibilidade", color: "Cor escolhida" },
     en: { details: "Product details", sizes: "Sizing and availability", color: "Selected colour" },
@@ -298,22 +349,24 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
           <div className="product-gallery" role="region" aria-label={galleryLabel[locale]}>
             {gallery.length > 1 && <div className="product-gallery__thumbs">
               {gallery.map((image, index) => (
-                <button key={image.url + index} type="button" onClick={() => photoFrames.current[index]?.scrollIntoView({
-                  block: "start",
-                  inline: "start",
-                  behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                })} aria-label={image.alt}>
+                <button key={image.url + index} type="button" onClick={() => showPhoto(index)}
+                  aria-current={index === activePhoto ? "true" : undefined}
+                  aria-label={t("Photo {current} of {total}").replace("{current}", index + 1).replace("{total}", photoCount) + (image.alt ? " · " + image.alt : "")}>
                   <img src={image.url} alt="" loading="lazy" />
                 </button>
               ))}
             </div>}
-            <div className="product-gallery__frames">
+            <div className="product-gallery__frames" ref={frameList}>
               {gallery.length ? gallery.map((image, index) => (
                 <figure key={image.url + index} ref={element => { photoFrames.current[index] = element; }}>
                   <img className="product-photo" src={image.url} alt={image.alt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
                 </figure>
               )) : <ProductImage product={p} />}
             </div>
+            {photoCount > 1 && <span className="product-gallery__position"
+              aria-label={t("Photo {current} of {total}").replace("{current}", activePhoto + 1).replace("{total}", photoCount)}>
+              {activePhoto + 1} / {photoCount}
+            </span>}
           </div>
           <div className="pdp__info">
             <div className="pdp__heading">
@@ -367,6 +420,10 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
               >
                 {t("Add to Cart")} — {price(p.priceCents / 100)}
               </button>
+            </div>
+            <div className="pdp__delivery">
+              <Link href={href("/policies/delivery")}>{t("Free shipping from {amount} in mainland Portugal").replace("{amount}", price(mainlandFreeShippingCents / 100))}</Link>
+              <Link href={href("/policies/returns")}>{t("Returns within 30 days")}</Link>
             </div>
             <div className="product-disclosures">
               {p.blurb && <details open><summary>{productCopy.details}</summary><p>{p.blurb}</p></details>}

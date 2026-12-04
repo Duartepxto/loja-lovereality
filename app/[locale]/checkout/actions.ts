@@ -30,8 +30,8 @@ export async function submitDemoOrder(
     || (status !== "PAID" && status !== "PAYMENT_FAILED" && status !== "CANCELLED")) {
     return { message: "Check your delivery address and payment choice." };
   }
-  const shipping = simulatorShipping(address.country, String(form.get("region") ?? ""));
-  if (shipping === null) return { message: "Choose an available delivery region." };
+  const region = String(form.get("region") ?? "");
+  if (simulatorShipping(address.country, region) === null) return { message: "Choose an available delivery region." };
 
   const guestCart = userId ? new Map<string, number>() : parseDemoCart(form.get("cart"));
   if (!guestCart) return { message: "Your cart changed. Review it and try again." };
@@ -71,6 +71,8 @@ export async function submitDemoOrder(
         return { sku: variant.sku, productName, size: variant.size, color: variant.colorCode, quantity, priceCents: variant.product.priceCents };
       });
       const subtotalCents = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
+      const shipping = simulatorShipping(address.country, region, subtotalCents);
+      if (shipping === null) throw new Error("INVALID_REGION");
       if (!subtotalCents || subtotalCents + shipping > 4294967295) throw new Error("STOCK_CHANGED");
       if (form.get("quotedTotal") !== String(subtotalCents + shipping)) throw new Error("STOCK_CHANGED");
 
@@ -105,6 +107,7 @@ export async function submitDemoOrder(
       if (previous) return result(previous);
     }
     if (error instanceof Error && error.message === "EMPTY_CART") return { message: "Your cart is empty." };
+    if (error instanceof Error && error.message === "INVALID_REGION") return { message: "Choose an available delivery region." };
     if (error instanceof Error && error.message === "STOCK_CHANGED") {
       return { message: "Your cart changed. Review it and try again." };
     }

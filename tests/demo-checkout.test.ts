@@ -27,6 +27,16 @@ test("the shipment simulator rejects unspecified Portuguese regions and unsuppor
   assert.equal(simulatorShipping("ZZ", "mainland"), null);
 });
 
+test("free demo shipping starts at €50 and applies only to mainland Portugal", () => {
+  assert.equal(simulatorShipping("PT", "mainland", 4999), 395);
+  assert.equal(simulatorShipping("PT", "mainland", 5000), 0);
+  assert.equal(simulatorShipping("PT", "mainland", 5001), 0);
+  assert.equal(simulatorShipping("PT", "madeira", 5000), 695);
+  assert.equal(simulatorShipping("PT", "azores", 5000), 695);
+  assert.equal(simulatorShipping("PT", "", 5000), null);
+  assert.equal(simulatorShipping("ES", "mainland", 5000), 795);
+});
+
 test("delivery stages progress in order and bypass air travel on ground routes", () => {
   for (const [index, stage] of deliveryStages.entries()) {
     if (index === 0) continue;

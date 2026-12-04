@@ -1,4 +1,5 @@
 export const supportedCountries = ["PT", "ES", "FR", "DE", "IT", "NL", "GB", "US"] as const;
+export const mainlandFreeShippingCents = 5000;
 
 export function readDeliveryAddress(form: FormData) {
   const field = (name: string, maximum: number) => {
@@ -14,9 +15,9 @@ export function readDeliveryAddress(form: FormData) {
   return { recipient, line, postalCode, city, country };
 }
 
-export function simulatorShipping(country: string, portugueseRegion: string) {
+export function simulatorShipping(country: string, portugueseRegion: string, subtotalCents = 0) {
   if (country === "PT") {
-    if (portugueseRegion === "mainland") return 395;
+    if (portugueseRegion === "mainland") return subtotalCents >= mainlandFreeShippingCents ? 0 : 395;
     if (portugueseRegion === "madeira" || portugueseRegion === "azores") return 695;
     return null;
   }

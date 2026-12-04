@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Icon } from "@/components/icons";
 import { ProductImage } from "@/components/ProductImage";
 
-export function ProductCard({ product, isFav, onFav }) {
+export function ProductCard({ product, isFav, onFav, onQuickShop }) {
   const { href, price, t } = useLanguage();
   const path = href("/products/" + product.id);
   return (
@@ -18,6 +18,10 @@ export function ProductCard({ product, isFav, onFav }) {
         <button className={"card__fav" + (isFav ? " is-fav" : "")} aria-label={t("Save")} aria-pressed={isFav} onClick={() => onFav(product.id)}>
           <Icon.heart />
         </button>
+        {onQuickShop && product.variants.some(({ stock }) => stock > 0) && (
+          <button type="button" className="card__quick-shop" aria-haspopup="dialog"
+            aria-label={t("Choose options for {product}").replace("{product}", product.name)} onClick={() => onQuickShop(product)}>+</button>
+        )}
       </div>
       <div className="card__info">
         <div className="card__name"><Link href={path}>{product.name}</Link></div>
