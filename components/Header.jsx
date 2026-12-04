@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { LanguageSelect } from "./LanguageSelect";
 import { Icon } from "./icons";
-import { autumnCollection, autumnLookbookPath, autumnCollectionBanner } from "@/lib/autumn-campaign";
+import { autumnCollection, autumnLookbookPath } from "@/lib/autumn-campaign";
 
 export function Header({ onOpenCart, cartCount, favCount, categories, collections }) {
   const { href, t } = useLanguage();
@@ -13,6 +13,11 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
   const header = useRef(null);
   const trigger = useRef(null);
   const close = () => setPanel(null);
+  function hover(event, name) {
+    if (event.pointerType !== "mouse") return;
+    trigger.current = event.currentTarget;
+    setPanel(name);
+  }
   function toggle(event, name) {
     trigger.current = event.currentTarget;
     setPanel(panel === name ? null : name);
@@ -41,16 +46,20 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
   }, [panel]);
   const campaign = collections.find(c => c.slug === autumnCollection);
   return (
-    <header className="header shop-header" ref={header}>
+    <header className="header shop-header" ref={header} onPointerLeave={e => { if (e.pointerType === "mouse" && panel !== "mobile") close(); }}>
       <nav className="nav wrap" aria-label={t("Main navigation")}>
-        <div className="nav__group">
+        <div className="nav__group" onKeyDown={e => {
+          if (e.key !== "ArrowDown" || !e.target.dataset.panel) return;
+          e.preventDefault(); trigger.current = e.target; setPanel(e.target.dataset.panel);
+          requestAnimationFrame(() => header.current?.querySelector(".shop-menu a")?.focus());
+        }}>
           <button className="icon-btn menu-toggle" aria-label={t("Menu")} aria-expanded={panel === "mobile"} onClick={e => toggle(e, "mobile")}><Icon.menu /></button>
-          <button className="nav__link" aria-expanded={panel === "shop"} onClick={e => toggle(e, "shop")}>{t("Shop")}</button>
-          <Link className="nav__link" href={href("/catalog/new-arrivals")} onClick={close}>{t("New In")}</Link>
-          <button className="nav__link" aria-expanded={panel === "collections"} onClick={e => toggle(e, "collections")}>{t("Collections")}</button>
+          <Link href={href("/catalog")} data-panel="shop" onPointerEnter={e => hover(e, "shop")} className="nav__link" aria-expanded={panel === "shop"} onClick={close}>{t("Shop")}</Link>
+          <Link className="nav__link" href={href("/catalog/new-arrivals")} data-panel="new" onPointerEnter={e => hover(e, "new")} onClick={close}>{t("New In")}</Link>
+          <Link href={href("/collections")} data-panel="collections" onPointerEnter={e => hover(e, "collections")} className="nav__link" aria-expanded={panel === "collections"} onClick={close}>{t("Collections")}</Link>
         </div>
         <Link className="brand" href={href()} onClick={close}>LoveReality<sup>®</sup></Link>
-        <div className="nav__icons">
+        <div className="nav__icons" onPointerEnter={e => { if (e.pointerType === "mouse") close(); }}>
           <LanguageSelect />
           <Link className="icon-btn account-icon" href={href("/account")} onClick={close} aria-label={t("Account")}><Icon.user /></Link>
           <Link className="icon-btn" href={href("/wishlist")} onClick={close} aria-label={t("Wishlist")}><Icon.heart />{favCount > 0 && <span className="cart-count">{favCount}</span>}</Link>
@@ -58,18 +67,20 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
         </div>
       </nav>
       {panel && <nav className="shop-menu" aria-label={t("Menu")}>
-        <div className="shop-menu__primary">
-          <Link href={href("/catalog")} onClick={close}>{t("Shop")}</Link>
-          <Link href={href("/catalog/new-arrivals")} onClick={close}>{t("New Arrivals")}</Link>
-          <Link href={href("/catalog/most-wanted")} onClick={close}>{t("Most Wanted")}</Link>
-          <Link href={href("/collections")} onClick={close}>{t("Collections")}</Link>
-          {panel === "mobile" && <Link href={href("/account")} onClick={close}>{t("Account")}</Link>}
-        </div>
-        <div className="shop-menu__links">
-          {panel !== "collections" && categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}
-          {panel !== "shop" && collections.map(c => <Link key={c.slug} href={href("/collections/" + c.slug)} onClick={close}>{c.name}</Link>)}
-        </div>
-        {campaign && <Link className="shop-menu__photo" href={href(autumnLookbookPath)} onClick={close}><img src={autumnCollectionBanner} alt="" /><span>Lookbook ↗</span></Link>}
+        {(panel === "shop" || panel === "mobile") && <section><h2>{t("Category")}</h2>
+          <div className="menu-categories">{categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}</div>
+          <Link className="menu-all" href={href("/catalog")} onClick={close}>{t("View all")} ↗</Link>
+        </section>}
+        {(panel === "new" || panel === "mobile") && <section><h2>{t("New In")}</h2>
+          <Link href={href("/catalog/new-arrivals")} onClick={close}>{t("New Arrivals")} ↗</Link>
+          {campaign && <Link href={href("/collections/" + campaign.slug)} onClick={close}>Última Volta</Link>}
+        </section>}
+        {(panel === "collections" || panel === "mobile") && <section><h2>{t("Collections")}</h2>
+          {collections.map(c => <Link key={c.slug} href={href("/collections/" + c.slug)} onClick={close}>{c.slug === autumnCollection ? "Última Volta · " : ""}{c.name}</Link>)}
+          {campaign && <Link href={href(autumnLookbookPath)} onClick={close}>Lookbook ↗</Link>}
+          <Link className="menu-all" href={href("/collections")} onClick={close}>{t("View all")} ↗</Link>
+        </section>}
+        {panel === "mobile" && <Link href={href("/account")} onClick={close}>{t("Account")}</Link>}
       </nav>}
     </header>
   );

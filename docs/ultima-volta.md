@@ -1,14 +1,14 @@
 # Última Volta
 
-Campanha de demonstração para a coleção Outono 26 da LoveReality. Lisboa liga os três momentos da fotografia: pastelaria na abertura da loja, paragem de elétrico na abertura da coleção e retratos de corpo inteiro no lookbook.
+Campanha de demonstração para a coleção Outono 26 da LoveReality. A página inicial abre com uma composição de bonés sobre madeira. A paragem de elétrico introduz a coleção e os retratos de corpo inteiro permitem explorar cada conjunto.
 
 ## Fotografias no site
 
 | Local | Conteúdo |
 |---|---|
-| Início | [Banner na pastelaria](../public/autumn/ultima-volta/outono-26.webp) com acesso à coleção |
+| Início | [Natureza-morta com bonés LR](../public/autumn/ultima-volta/chapeus.webp) com acesso à coleção |
 | Outono 26 | [Banner na paragem de elétrico](../public/autumn/ultima-volta/campanha-colecao-v2.webp) e acesso ao lookbook |
-| Lookbook | [Malha e ganga](../public/autumn/ultima-volta/campanha-look-lince-v3.webp) e [Camadas ao anoitecer](../public/autumn/ultima-volta/campanha-look-noite.webp), com ligações às peças dos looks |
+| Lookbook | [Malha e ganga](../public/autumn/ultima-volta/campanha-look-lince-v3.webp) e [Camadas ao anoitecer](../public/autumn/ultima-volta/campanha-look-noite.webp) e oito retratos verticais em cenários portugueses, com ligações às peças dos dez looks |
 | Fichas de produto | Peça isolada, fotografia em uso e pormenores quando ajudam a perceber o acabamento. Os boxers têm uma segunda fotografia de estúdio e o pingente é mostrado preso a uma alça. |
 
 O catálogo de demonstração carrega as imagens na ordem da galeria. A atualização das fotos semeadas só substitui uma galeria existente quando contém unicamente a imagem original, na posição original e com as legendas originais. A equipa pode gerir as imagens de cada produto no editor de catálogo.

@@ -5,6 +5,7 @@
 import { createContext, useContext, useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
+import { StoreIntro } from "./StoreIntro";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -135,6 +136,7 @@ export default function App({ children, products, categories, collections, accou
   return (
     <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items }}>
       <MotionConfig reducedMotion="user">
+        <StoreIntro />
         <Marquee />
         <Header
           key={pathname}

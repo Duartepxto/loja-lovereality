@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { LookRail } from "./LookRail";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Placeholder } from "@/components/Placeholder";
 import { ProductImage } from "@/components/ProductImage";
@@ -23,19 +23,13 @@ function ProductGrid({ products, favs, onFav }) {
 
 export function Home({ products, collections, favs, onFav }) {
   const { href, t, locale } = useLanguage();
-  const collection = collections[0];
-  const featured = products.filter((product) => product.featured).slice(0, 4);
+  const collection = collections.find(item => item.slug === autumnCollection);
   return (
     <main className="store-home">
       <section className="hero hero--autumn">
-        <img className="hero__campaign" src={autumnHero} alt="" width="1536" height="1024" fetchPriority="high" />
+        <img className="hero__campaign" src="/autumn/ultima-volta/chapeus.webp" alt={{pt: "Bonés LoveReality em madeira e luz de outono", en: "LoveReality caps on wood in autumn light", es: "Gorras LoveReality sobre madera a la luz de otoño"}[locale]} width="1536" height="1024" fetchPriority="high" />
         <div className="hero__overlay">
-          {collection && <span className="eyebrow">{collection.name}</span>}
-          <h1 className="hero__title">
-            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-              {t("New Arrivals")}
-            </motion.span>
-          </h1>
+          <h1 className="hero__title">Última Volta</h1>
           <Link className="btn btn--lg btn--outline-cream" href={href(collection?.slug === autumnCollection ? `/collections/${autumnCollection}` : "/catalog")}>{t("Shop Now")}</Link>
         </div>
       </section>
@@ -48,23 +42,7 @@ export function Home({ products, collections, favs, onFav }) {
           <ProductGrid products={products.slice(0, 4)} favs={favs} onFav={onFav} />
         </div>
       </section>
-      {collections.some(c => c.slug === autumnCollection) && <div className="look-pair">
-        {autumnLooks.map(look => <Link key={look.id} href={href(autumnLookbookPath + "#" + look.id)}>
-          <img loading="lazy" src={look.image} alt={look.alt[locale]} />
-          <span><small>Lookbook</small>{look.title[locale]} ↗</span>
-        </Link>)}
-      </div>}
-      {featured.length > 0 && (
-        <section className="section">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2>{t("Most Wanted")}</h2>
-              <Link href={href("/catalog/most-wanted")}>{t("View all")}</Link>
-            </div>
-            <ProductGrid products={featured} favs={favs} onFav={onFav} />
-          </div>
-        </section>
-      )}
+      {collection && <LookRail products={products} />}
     </main>
   );
 }
@@ -243,7 +221,7 @@ export function Product({ p, products, favs, onFav, onAdd }) {
 export function CollectionsPage({ collections }) {
   const { href, t } = useLanguage();
   return (
-    <main className="section">
+    <main className="collection-index">
       <div className="wrap">
         <div className="plp__head"><h1>{t("Collections")}</h1></div>
         <div className="collections">
@@ -252,7 +230,7 @@ export function CollectionsPage({ collections }) {
               {collection.slug === autumnCollection
                 ? <img className="collection-card__photo" src={autumnHero} alt="" loading="lazy" />
                 : <Placeholder tone={collection.tone} />}
-              <span className="collection-card__caption">{collection.name}</span>
+              <span className="collection-card__caption">{collection.slug === autumnCollection && <strong>Última Volta</strong>}{collection.name} ↗</span>
             </Link>
           ))}
         </div>
