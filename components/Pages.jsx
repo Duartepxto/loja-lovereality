@@ -293,7 +293,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
   return (
     <main className="product-page">
       <div className="wrap">
-        <Link className="product-page__category" href={href("/catalog/" + p.categorySlug)}>{p.cat} ↗</Link>
+        <Link className="product-page__category" href={href("/catalog/" + p.categorySlug)}>{p.cat}</Link>
         <div className="pdp" ref={purchaseArea}>
           <div className="product-gallery" role="region" aria-label={galleryLabel[locale]}>
             {gallery.length > 1 && <div className="product-gallery__thumbs">
@@ -382,7 +382,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
                 <Link href={href("/policies/delivery")}>{t("Shipping and tracking")}</Link>
                 <Link href={href("/policies/returns")}>{t("Returns and refunds")}</Link>
               </details>
-              {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}/${look.id}`)}>{{pt: "Comprar o look", en: "Shop the look", es: "Compra el look"}[locale]} ↗</Link>}
+              {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}/${look.id}`)}>{{pt: "Comprar o look", en: "Shop the look", es: "Compra el look"}[locale]}</Link>}
             </div>
           </div>
         </div>

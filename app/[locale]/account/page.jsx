@@ -27,7 +27,7 @@ export default async function AccountPage({ params, searchParams }) {
         <div><dt>{t("Email")}</dt><dd>{session.user.email}</dd></div>
       </dl>
       <Link className="workspace-card workspace-profile__link" href={localePath(locale, "/account/data")}>
-        {t("Addresses and data")}<span aria-hidden="true">↗</span>
+        {t("Addresses and data")}
       </Link>
       <SignOut />
     </main>

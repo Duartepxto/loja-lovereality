@@ -134,14 +134,14 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
       {(panel === "shop" || panel === "new") && <nav className="shop-menu" aria-label={t("Menu")}>
         {panel === "shop" && <section><h2>{t("Category")}</h2>
           <div className="menu-categories">{categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}</div>
-          <Link className="menu-all" href={href("/catalog")} onClick={close}>{t("View all")} ↗</Link>
+          <Link className="menu-all" href={href("/catalog")} onClick={close}>{t("View all")}</Link>
         </section>}
         {panel === "new" && <section><h2>{t("New In")}</h2>
-          <Link href={href("/catalog/new-arrivals")} onClick={close}>{t("New Arrivals")} ↗</Link>
+          <Link href={href("/catalog/new-arrivals")} onClick={close}>{t("New Arrivals")}</Link>
           {campaign && <Link href={href("/collections/" + campaign.slug)} onClick={close}>Última Volta</Link>}
         </section>}
         {campaign && panel === "shop" && <Link className="menu-campaign" href={href("/collections/" + campaign.slug)} onClick={close}>
-          <img src="/autumn/ultima-volta/chapeus.webp" alt="" /><span>Última Volta ↗</span>
+          <img src="/autumn/ultima-volta/chapeus.webp" alt="" /><span>Última Volta</span>
         </Link>}
       </nav>}
       {panel === "collections" && (

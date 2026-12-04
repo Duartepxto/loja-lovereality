@@ -56,6 +56,14 @@ export async function saveProduct(locale: string, productId: number | null, _: R
   }
   const relations = collectionIds.flatMap((id) => id === null ? [] : [{ id }]);
   const featured = form.get("featured") === "on";
+  const rawTags = form.get("tags");
+  const tags = typeof rawTags === "string" ? [...new Set(rawTags.split(",")
+    .map((label) => label.trim().normalize("NFC").toLowerCase().replace(/\s+/g, " ")).filter(Boolean))] : [];
+  if ((typeof rawTags === "string" && rawTags.length > 1000) || tags.length > 20 || tags.some((label) => label.length > 48)) {
+    return { message: "Use up to 20 tags of 48 characters each." };
+  }
+  const tagData = tags.map((label) => ({ label }));
+  const addTags = tagData.length ? { createMany: { data: tagData, skipDuplicates: true } } : {};
   let createdId = productId;
   const result = await mutate(async (database) => {
     if (productId === null) {
@@ -64,6 +72,7 @@ export async function saveProduct(locale: string, productId: number | null, _: R
           slug: productSlug, categoryId, featured, priceCents: 0, status: "DRAFT",
           translations: { create: translations },
           collections: { connect: relations },
+          ...(tagData.length && { tags: addTags }),
         },
         select: { id: true },
       });
@@ -73,6 +82,7 @@ export async function saveProduct(locale: string, productId: number | null, _: R
         where: { id: productId },
         data: {
           categoryId, featured, collections: { set: relations },
+          ...(typeof rawTags === "string" && { tags: { deleteMany: tags.length ? { label: { notIn: tags } } : {}, ...addTags } }),
           translations: { upsert: translations.map((item) => ({
             where: { productId_locale: { productId, locale: item.locale } },
             create: item, update: { name: item.name, description: item.description },

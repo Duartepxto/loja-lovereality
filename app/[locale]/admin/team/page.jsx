@@ -25,8 +25,8 @@ export default async function TeamPage({ params }) {
   });
 
   return (
-    <main>
-      <header className="workspace-heading"><h1>{t("Manage team")}</h1></header>
+    <main className="admin-page">
+      <header className="admin-heading"><h1>{t("Team")}</h1></header>
       <div className="workspace-team">
         <ul className="workspace-card workspace-members">
           {[session.user, ...team].map((member, index) => (

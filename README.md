@@ -46,7 +46,7 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 
 ## Catalog editor
 
-- Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the editor account. It needs `SELECT` on the catalog tables, `INSERT` on products and variants, `UPDATE (priceCents, updatedAt, categoryId, featured, status)` on `Product`, and `UPDATE (stock, active)` on `ProductVariant`. Grant `SELECT, INSERT, UPDATE` on `Category`, `Collection`, and `ProductTranslation`, `SELECT, INSERT, DELETE` on `_CollectionToProduct`, and `SELECT, INSERT, UPDATE, DELETE` on `ProductImage`. The catalog editor needs no access to authentication or customer tables.
+- Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the editor account. It needs `SELECT` on the catalog tables, `INSERT` on products and variants, `UPDATE (priceCents, updatedAt, categoryId, featured, status)` on `Product`, and `UPDATE (stock, active)` on `ProductVariant`. Grant `SELECT, INSERT, UPDATE` on `Category`, `Collection`, and `ProductTranslation`, `SELECT, INSERT, DELETE` on `_CollectionToProduct` and `ProductTag`, and `SELECT, INSERT, UPDATE, DELETE` on `ProductImage`. Apply the migrations before granting access to the tables. The catalog editor needs no access to authentication or customer tables.
 - Sign in as owner or admin, then open **Store management → Manage catalog**. Search by name or SKU. New products start as drafts. Set the translated details, category, price and an active variant before publishing. Position controls image order. Use an HTTPS image URL or a path to an image already under `public/`.
 
 ## Orders, returns and account data

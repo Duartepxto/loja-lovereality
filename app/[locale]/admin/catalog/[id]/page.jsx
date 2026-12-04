@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CatalogNumberForm } from "@/components/CatalogNumberForm";
 import { CatalogForm } from "@/components/CatalogForm";
 import { CatalogProductFields } from "@/components/CatalogProductFields";
-import { requireCatalogAccess, catalogProductName, catalogStatusLabel, listCatalogGroupings } from "@/lib/catalog-editor.server";
+import { requireCatalogAccess, catalogProductName, catalogStatusLabel, listCatalogGroupings, readCatalogTags } from "@/lib/catalog-editor.server";
 import { localizedName } from "@/lib/catalog.server";
 import { translate } from "@/lib/dictionaries";
 import { localePath, locales } from "@/lib/locales.mjs";
@@ -35,12 +35,14 @@ export default async function EditProductPage({ params }) {
   const database = await requireCatalogAccess(locale);
   const t = (message) => translate(locale, message);
   if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) notFound();
+  const tagsEnabled = database && (await readCatalogTags(database)) !== null;
 
   const [product, groupings, colors] = database ? await Promise.all([database.product.findUnique({
     where: { id: Number(id) },
     select: {
       id: true, slug: true, priceCents: true, status: true, categoryId: true, featured: true,
       translations: true, collections: { select: { id: true } },
+      ...(tagsEnabled && { tags: { orderBy: { label: "asc" }, select: { label: true } } }),
       images: { orderBy: [{ position: "asc" }, { id: "asc" }] },
       variants: {
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -53,7 +55,7 @@ export default async function EditProductPage({ params }) {
   return (
     <main className="section">
       <div className="wrap catalog-admin">
-        <Link className="account-link" href={localePath(locale, "/admin/catalog")}>{t("Manage catalog")}</Link>
+        <Link className="admin-row-link" href={localePath(locale, "/admin/catalog")}>{t("Products")}</Link>
         {product ? (
           <>
             <div className="catalog-admin-heading">
@@ -66,10 +68,10 @@ export default async function EditProductPage({ params }) {
             <div className="catalog-admin-price">
               <CatalogNumberForm action={savePrice.bind(null, product.id)} amount={product.priceCents} field="price" />
             </div>
-            <details className="catalog-details-section">
+            <details className="catalog-details-section" open>
               <summary>{t("Product information")}</summary>
               <CatalogForm action={saveProduct.bind(null, locale, product.id)}>
-                <CatalogProductFields locale={locale} product={product} {...groupings} />
+                <CatalogProductFields locale={locale} product={product} tagsEnabled={tagsEnabled} {...groupings} />
               </CatalogForm>
             </details>
             <details className="catalog-details-section">

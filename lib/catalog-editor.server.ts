@@ -1,6 +1,8 @@
 import "server-only";
 
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { Prisma } from "../generated/prisma/client";
 import { getSession } from "./auth.server";
 import { canManageStore } from "./auth-rules";
 import { createDatabase } from "./database";
@@ -52,3 +54,12 @@ export async function listCatalogGroupings(database: NonNullable<ReturnType<type
   ]);
   return { categories, collections };
 }
+
+export const readCatalogTags = cache(async (database: NonNullable<ReturnType<typeof getCatalogEditor>>) => {
+  try {
+    return await database.productTag.groupBy({ by: ["label"], orderBy: { label: "asc" } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2039") return null;
+    throw error;
+  }
+});

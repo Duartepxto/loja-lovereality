@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
 @import "./workspace.css";
+@import "./admin.css";
 
 @tailwind base;
 @tailwind components;
@@ -1232,9 +1233,6 @@ body:has(.store-loader) { overflow: hidden; }
 .account-entry .account-panel { align-self: center; width: min(100% - 40px, 400px); padding: 36px 0; gap: 15px; }
 .account-entry .account-panel h1 { font-size: clamp(29px, 3.2vw, 44px); }
 .account-entry .account-form input { border-radius: 0; }
-.account-modes { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
-.account-modes button { min-height: 43px; padding-inline: 4px; font-size: 14px; border-bottom: 2px solid transparent; }
-.account-modes button[aria-pressed="true"] { border-color: var(--green); color: var(--green-deep); font-weight: 600; }
 
 .community { position: relative; margin-top: 20px; }
 .rail-overlay-title { position: absolute; z-index: 1; inset: 12px auto auto clamp(10px, 2vw, 24px); pointer-events: none; }

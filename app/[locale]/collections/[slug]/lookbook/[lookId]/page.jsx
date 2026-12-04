@@ -33,7 +33,7 @@ export default async function LookPage({ params }) {
 
   return (
     <main className="look-page wrap">
-      <Link className="look-page__back" href={localePath(locale, `${autumnLookbookPath}#${look.id}`)}>← {copy.back}</Link>
+      <Link className="look-page__back" href={localePath(locale, `${autumnLookbookPath}#${look.id}`)}>{copy.back}</Link>
 
       <div className="look-page__layout">
         <figure className="look-page__photo">

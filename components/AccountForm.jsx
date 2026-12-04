@@ -67,10 +67,6 @@ export function AccountForm({ googleEnabled, googleFailed }) {
 
   return (
     <>
-      <div className="account-modes" role="group" aria-label={t("Account")}>
-        <button type="button" disabled={busy} aria-pressed={!signup} onClick={() => switchMode(false)}>{t("Sign in")}</button>
-        <button type="button" disabled={busy} aria-pressed={signup} onClick={() => switchMode(true)}>{t("Create account")}</button>
-      </div>
       <h1>{t(signup ? "Create account" : "Sign in")}</h1>
       <form className="account-form" onSubmit={submit}>
         {signup && (
@@ -104,6 +100,9 @@ export function AccountForm({ googleEnabled, googleFailed }) {
           {t("Continue with Google")}
         </button>
       )}
+      <button className="account-access__switch" type="button" disabled={busy} onClick={() => switchMode(!signup)}>
+        {t(signup ? "Sign in" : "Create account")}
+      </button>
     </>
   );
 }

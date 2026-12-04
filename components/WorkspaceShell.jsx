@@ -3,10 +3,10 @@ import { localePath } from "@/lib/locales.mjs";
 import { translate } from "@/lib/dictionaries";
 import { WorkspaceNavigation } from "./WorkspaceNavigation";
 
-export function WorkspaceShell({ children, locale, user, admin = false, links = [] }) {
+export function WorkspaceShell({ children, locale, user, links = [] }) {
   const href = (path) => localePath(locale, path);
   const t = (message) => translate(locale, message);
-  const title = t(admin ? "Store management" : "Account");
+  const title = t("Account");
 
   return (
     <div className="workspace">

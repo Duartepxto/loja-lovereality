@@ -35,31 +35,50 @@ export default async function AdminOrderPage({ params }) {
   const t = (message) => translate(locale, message);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
   const country = new Intl.DisplayNames([locale], { type: "region" });
+  const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-PT" : locale, { dateStyle: "long", timeZone: "Europe/Lisbon" });
 
   return (
-    <main className="section">
-      <div className="wrap catalog-admin">
-        <Link className="account-link" href={localePath(locale, "/admin/orders")}>{t("Manage orders")}</Link>
-        <h1>{t("Order details")}</h1>
-        <p>{t(orderLabels[order.status])} · {order.id}</p>
-        <p>{order.recipient} · {order.email}</p>
-        <p>{order.addressLine} · {order.postalCode} {order.city} · {country.of(order.country)}</p>
-        <ul className="catalog-admin-variants">
-          {order.items.map((item) => <li key={item.id}><p>{item.productName} · {item.sku} × {item.quantity}</p><p>{money.format(item.priceCents * item.quantity / 100)}</p></li>)}
-        </ul>
-        <p><strong>{t("Total")} · {money.format(order.totalCents / 100)}</strong></p>
-        {order.trackingCode && <p>{t("Demo tracking code")} · {order.trackingCode}</p>}
-        {nextStages[order.status] && (
+    <main className="admin-page">
+      <header className="admin-record-heading">
+        <Link className="admin-row-link" href={localePath(locale, "/admin/orders")}>{t("Orders")}</Link>
+        <div className="admin-heading">
+          <h1>{t("Order")} #{order.id.slice(0, 8).toUpperCase()}</h1>
+          <span className="workspace-status" data-status={order.status}>{t(orderLabels[order.status])}</span>
+        </div>
+        <p>{date.format(order.createdAt)}</p>
+      </header>
+      <div className="admin-order-detail">
+        <section className="catalog-details-section">
+          <h2>{t("Customer")}</h2>
+          <p>{order.recipient}</p>
+          <p>{order.email}</p>
+          <h3>{t("Delivery address")}</h3>
+          <p>{order.addressLine}</p>
+          <p>{order.postalCode} {order.city} · {country.of(order.country)}</p>
+        </section>
+        <section className="catalog-details-section">
+          <h2>{t("Order summary")}</h2>
+          <ul className="catalog-admin-variants">
+            {order.items.map((item) => <li key={item.id}><p>{item.productName} · {item.sku} × {item.quantity}</p><p>{money.format(item.priceCents * item.quantity / 100)}</p></li>)}
+          </ul>
+          <dl className="admin-totals">
+            <div><dt>{t("Subtotal")}</dt><dd>{money.format(order.subtotalCents / 100)}</dd></div>
+            <div><dt>{t("Demo shipping")}</dt><dd>{money.format(order.shippingCents / 100)}</dd></div>
+            <div><dt>{t("Total")}</dt><dd>{money.format(order.totalCents / 100)}</dd></div>
+          </dl>
+        </section>
+        {(nextStages[order.status] || order.trackingCode) && (
           <section className="catalog-details-section">
             <h2>{t("Delivery progress")}</h2>
-            <CatalogForm key={order.status} action={fulfillOrder.bind(null, order.id)} submitLabel="Update delivery">
+            {order.trackingCode && <p>{t("Demo tracking code")} · {order.trackingCode}</p>}
+            {nextStages[order.status] && <CatalogForm key={order.status} action={fulfillOrder.bind(null, order.id)} submitLabel="Update delivery">
               <label>{t("Next stage")}
                 <select name="status">
                   {nextStages[order.status].map((stage) => <option key={stage} value={stage}>{t(orderLabels[stage])}</option>)}
                 </select>
               </label>
               {order.status === "PACKED" && <label>{t("Demo tracking code")}<input name="tracking" maxLength={100} required /></label>}
-            </CatalogForm>
+            </CatalogForm>}
           </section>
         )}
         <section className="catalog-details-section">
