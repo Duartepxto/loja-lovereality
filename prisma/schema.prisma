@@ -224,6 +224,10 @@ enum StoreOrderStatus {
   CANCELLED
   SHIPPED
   DELIVERED
+  PACKED
+  IN_FLIGHT
+  AT_HUB
+  OUT_FOR_DELIVERY
 }
 
 model StoreOrder {
@@ -244,6 +248,7 @@ model StoreOrder {
   totalCents      Int              @db.UnsignedInt
   trackingCode    String?          @db.VarChar(100)
   shippedAt       DateTime?
+  flightAt        DateTime?
   deliveredAt     DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt

@@ -19,8 +19,8 @@ export default async function CheckoutPage({ params }) {
     orderBy: { createdAt: "desc" },
   }) : [];
   return (
-    <main className="section">
-      <div className="wrap catalog-admin">
+    <main className="section section--tight">
+      <div className="wrap catalog-admin checkout-page">
         <h1>{t("Checkout")}</h1>
         {database ? (
           <DemoCheckout customer={Boolean(session)} addresses={addresses}

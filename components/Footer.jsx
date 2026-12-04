@@ -1,6 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
+import { storePolicies } from "@/lib/store-policies";
 
 const WATERMARK_ROW = Array.from({ length: 18 }, () => "LoveReality®").join("   ");
 const WATERMARK_ROWS = 50;
@@ -35,6 +36,12 @@ export function Footer() {
             <h5>{t("Explore")}</h5>
             <Link href={href("/catalog")}>{t("Shop")}</Link>
             <Link href={href("/collections")}>{t("Collections")}</Link>
+          </nav>
+          <nav className="footer__col" aria-label={t("Store policies")}>
+            <h5>{t("Store policies")}</h5>
+            {Object.entries(storePolicies).map(([id, policy]) => (
+              <Link key={id} href={href("/policies/" + id)}>{t(policy.title)}</Link>
+            ))}
           </nav>
         </div>
         <div className="footer__bottom">

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseDemoCart } from "../lib/demo-cart";
 import { simulatorShipping } from "../lib/delivery";
+import { deliveryStages, deliveryTransitions, isDeliveryTransition } from "../lib/order-labels";
 
 test("the guest checkout accepts SKU and quantity, without trusting supplied prices", () => {
   const cart = parseDemoCart('[{"sku":"LR-CREAM-S","qty":2,"priceCents":1}]');
@@ -24,4 +25,18 @@ test("the shipment simulator rejects unspecified Portuguese regions and unsuppor
   assert.equal(simulatorShipping("PT", "azores"), 695);
   assert.equal(simulatorShipping("ES", "mainland"), 795);
   assert.equal(simulatorShipping("ZZ", "mainland"), null);
+});
+
+test("delivery stages progress in order and bypass air travel on ground routes", () => {
+  for (const [index, stage] of deliveryStages.entries()) {
+    if (index === 0) continue;
+    assert(isDeliveryTransition(stage));
+    assert((deliveryTransitions[stage] as readonly string[]).includes(deliveryStages[index - 1]));
+  }
+  assert(deliveryTransitions.AT_HUB.includes("SHIPPED"));
+  for (const prior of Object.values(deliveryTransitions).flat()) {
+    assert(!["PAYMENT_FAILED", "CANCELLED", "DELIVERED"].includes(prior));
+  }
+  assert(!isDeliveryTransition("PAID"));
+  assert(!isDeliveryTransition("toString"));
 });

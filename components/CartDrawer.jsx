@@ -11,18 +11,32 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
   const subtotal = items.reduce((s, it) => s + it.product.priceCents * it.qty, 0);
   const count = items.reduce((s, it) => s + it.qty, 0);
   const closeButton = useRef(null);
+  const panel = useRef(null);
   const closeAction = useRef(onClose);
   closeAction.current = onClose;
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement;
     closeButton.current?.focus();
-    const escape = (event) => {
-      if (event.key === "Escape") closeAction.current();
+    const handleKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeAction.current();
+      }
+      if (event.key === "Tab") {
+        const controls = panel.current?.querySelectorAll('button:not(:disabled), a[href]');
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        const boundary = event.shiftKey ? first : last;
+        if (document.activeElement !== boundary && panel.current.contains(document.activeElement)) return;
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     };
-    document.addEventListener("keydown", escape);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener("keydown", handleKey);
       if (previousFocus instanceof HTMLElement && document.contains(previousFocus)) previousFocus.focus();
     };
   }, [open]);
@@ -30,11 +44,11 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
   return (
     <div className={`drawer ${open ? "open" : ""}`} inert={!open}>
       <div className="drawer__scrim" onClick={onClose}></div>
-      <aside className="drawer__panel" role="dialog" aria-label={t("Cart")}>
+      <aside ref={panel} className="drawer__panel" role="dialog" aria-modal={open || undefined} aria-label={t("Cart")}>
         <div className="drawer__head">
           <h3>
             {t("Cart")}{" "}
-            {count > 0 && <span style={{ color: "var(--ink-soft)", fontWeight: 400 }}>· {count}</span>}
+            <span aria-live="polite">{count > 0 && <span key={count} className="drawer__count">· {count}</span>}</span>
           </h3>
           <button ref={closeButton} className="icon-btn" onClick={onClose} aria-label={t("Close")}>
             <Icon.close />
@@ -70,7 +84,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
                     </div>
                     <div className="qty">
                       <button aria-label={t("Decrease quantity")} onClick={() => onQty(it.sku, -1)}>−</button>
-                      <span>{it.qty}</span>
+                      <span aria-live="polite"><span className="qty__value" key={it.qty}>{it.qty}</span></span>
                       <button aria-label={t("Increase quantity")} onClick={() => onQty(it.sku, 1)} disabled={it.qty >= it.variant.stock}>+</button>
                     </div>
                     <button className="line-item__remove" onClick={() => onRemove(it.sku)}>

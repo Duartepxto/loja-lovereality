@@ -10,7 +10,10 @@ export function CatalogForm({ action, children, submitLabel = "Save changes", re
     <form className="account-form catalog-details-form" action={submit}>
       {children}
       <div className="catalog-admin-buttons">
-        <button className="btn btn--outline" disabled={pending}>{t(submitLabel)}</button>
+        <button className="btn btn--outline" disabled={pending}>
+          {pending && <span className="button-progress" aria-hidden="true" />}
+          {t(pending ? "Saving changes" : submitLabel)}
+        </button>
         {removeLabel && (
           <button className="btn btn--outline" disabled={pending} name="operation" value="remove" formNoValidate>
             {t(removeLabel)}

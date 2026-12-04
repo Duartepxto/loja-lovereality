@@ -18,13 +18,15 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 6. Checkout de demonstração por conta e convidado, com simulador local, encomendas, acompanhamento e gestão de expedição.
 - [x] 7. Devoluções parciais e totais por artigo, acompanhamento e reembolso simulado na administração.
 - [x] 8a. Aplicar a base neutra com apontamento verde, campanha inicial de Outono 26 e fotografias para quatro peças em destaque.
+- [x] 8b. Completar as 23 galerias e ligar os looks da campanha Última Volta aos produtos.
+- [x] 8c. Refinar carrinho, checkout e carregamento, ilustrar as etapas registadas pela equipa e acrescentar as políticas da demonstração nos três idiomas.
 - [x] 9a. Verificar no Edge os percursos de demonstração e o isolamento de dados. Executar testes automatizados, build e recuperação da base local.
 
 ## Próximas tarefas
 
 | Nº | Tarefa | Como verificar |
 |---|---|---|
-| 8b | Fotografar as 19 peças restantes e preparar imagens separadas por cor quando houver referências visuais aprovadas. | Conferir consistência entre imagens, variantes e campanha. |
+| 8d | Validar a direção visual na prévia e preparar imagens separadas por cor quando houver referências visuais aprovadas. | Conferir consistência entre imagens, variantes e campanha. |
 | 9b | Decidir alojamento, configurar email transacional, definir retenção e tratamento dos pedidos de eliminação, e fazer revisão final antes da publicação. | Validar restauro e controlo de acessos no ambiente final e comprovar o fluxo de email com contas de teste. |
 
 ## Base de dados e proteção

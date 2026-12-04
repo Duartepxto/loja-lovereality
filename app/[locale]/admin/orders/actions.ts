@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCommerceDatabase } from "@/lib/commerce.server";
 import { requireStaffWrite } from "@/lib/staff-write.server";
 import { validOrderId } from "@/lib/orders.server";
+import { deliveryTransitions, isDeliveryTransition } from "@/lib/order-labels";
 
 function refreshOrders() {
   revalidatePath("/[locale]/admin/orders", "page");
@@ -16,17 +17,21 @@ export async function fulfillOrder(orderId: string, _: { message: string }, form
   const database = getCommerceDatabase();
   if (!database || !validOrderId(orderId) || !await requireStaffWrite()) return { message: "This feature is temporarily unavailable." };
   const next = form.get("status");
-  const tracking = form.get("tracking");
-  if (next === "SHIPPED" && (typeof tracking !== "string" || !/^[A-Z0-9][A-Z0-9-]{2,99}$/.test(tracking.trim().toUpperCase()))) {
+  if (!isDeliveryTransition(next)) return { message: "This status change is not available." };
+  const rawTracking = form.get("tracking");
+  const tracking = typeof rawTracking === "string" ? rawTracking.trim().toUpperCase() : "";
+  if (next === "SHIPPED" && !/^[A-Z0-9][A-Z0-9-]{2,99}$/.test(tracking)) {
     return { message: "Enter a demo tracking code." };
   }
-  if (next !== "SHIPPED" && next !== "DELIVERED") return { message: "This status change is not available." };
-  const current = next === "SHIPPED" ? "PAID" : "SHIPPED";
+  const now = new Date();
   const updated = await database.storeOrder.updateMany({
-    where: { id: orderId, status: current },
-    data: next === "SHIPPED"
-      ? { status: next, trackingCode: String(tracking).trim().toUpperCase(), shippedAt: new Date() }
-      : { status: next, deliveredAt: new Date() },
+    where: { id: orderId, status: { in: deliveryTransitions[next] } },
+    data: {
+      status: next,
+      ...(next === "SHIPPED" && { trackingCode: tracking, shippedAt: now }),
+      ...(next === "IN_FLIGHT" && { flightAt: now }),
+      ...(next === "DELIVERED" && { deliveredAt: now }),
+    },
   });
   if (!updated.count) return { message: "This status change is not available." };
   refreshOrders();

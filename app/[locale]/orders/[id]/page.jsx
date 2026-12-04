@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogForm } from "@/components/CatalogForm";
+import { OrderJourney } from "@/components/OrderJourney";
+import { OrderProgressRefresh } from "@/components/OrderProgressRefresh";
 import { localePath } from "@/lib/locales.mjs";
 import { translate } from "@/lib/dictionaries";
 import { canRequestReturn, readAccessibleOrder } from "@/lib/orders.server";
-import { orderLabels, returnLabels } from "@/lib/order-labels";
+import { deliveryStages, orderLabels, returnLabels } from "@/lib/order-labels";
 import { requestReturn } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -18,34 +20,44 @@ export default async function OrderPage({ params, searchParams }) {
   if (!order) notFound();
 
   const t = (message) => translate(locale, message);
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
+  const money = new Intl.NumberFormat(locale === "pt" ? "pt-PT" : locale, { style: "currency", currency: "EUR" });
   const requested = order.returns.filter(({ status }) => status !== "DECLINED").flatMap(({ items }) => items);
   const remainder = order.items.map((item) => ({
     ...item, available: item.quantity - requested.filter(({ orderItemId }) => orderItemId === item.id).reduce((sum, line) => sum + line.quantity, 0),
   })).filter((item) => item.available > 0);
 
   return (
-    <main className="section">
-      <div className="wrap catalog-admin">
-        <h1>{t("Order details")}</h1>
-        <p>{t(orderLabels[order.status])} · {order.id}</p>
-        {!order.userId && <p>{t("Save the private address of this page to track your guest order.")}</p>}
-        {order.trackingCode && <p>{t("Demo tracking code")} · {order.trackingCode}</p>}
-        <ul className="catalog-admin-variants">
-          {order.items.map((item) => (
-            <li key={item.id}>
-              <p>{item.productName} · {item.size} · {t(item.color)} × {item.quantity}</p>
-              <p>{money.format(item.priceCents * item.quantity / 100)}</p>
-            </li>
-          ))}
-        </ul>
-        <p>{t("Demo shipping")} · {money.format(order.shippingCents / 100)}</p>
-        <p><strong>{t("Total")} · {money.format(order.totalCents / 100)}</strong></p>
+    <main className="section section--tight">
+      <div className="wrap catalog-admin order-page">
+        <header className="catalog-admin-heading">
+          <h1>{t("Order details")}</h1>
+          <p className="order-page__reference">{order.id}</p>
+          {!order.userId && <p>{t("Save the private address of this page to track your guest order.")}</p>}
+        </header>
+        <OrderJourney order={order} locale={locale} t={t} />
+        {order.status !== "DELIVERED" && deliveryStages.includes(order.status) && <OrderProgressRefresh />}
+        {(order.status === "PAYMENT_FAILED" || order.status === "CANCELLED") && <p role="status">{t(orderLabels[order.status])}</p>}
+        {order.trackingCode && <dl className="order-page__tracking"><dt>{t("Demo tracking code")}</dt><dd>{order.trackingCode}</dd></dl>}
+        <section className="order-page__summary" aria-label={t("Order summary")}>
+          <h2>{t("Order summary")}</h2>
+          <ul className="catalog-admin-variants">
+            {order.items.map((item) => (
+              <li key={item.id}>
+                <p>{item.productName} · {item.size} · {t(item.color)} × {item.quantity}</p>
+                <p>{money.format(item.priceCents * item.quantity / 100)}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="order-page__totals">
+            <div><dt>{t("Demo shipping")}</dt><dd>{money.format(order.shippingCents / 100)}</dd></div>
+            <div><dt>{t("Total")}</dt><dd>{money.format(order.totalCents / 100)}</dd></div>
+          </dl>
+        </section>
         {order.returns.length > 0 && (
-          <section className="catalog-details-section">
+          <section className="catalog-details-section" aria-live="polite">
             <h2>{t("Returns")}</h2>
             {order.returns.map((item) => (
-              <p key={item.id}>{t(returnLabels[item.status])} · {item.items.reduce((sum, line) => sum + line.quantity, 0)} · {money.format(item.refundCents / 100)}</p>
+              <p className="order-return__status" key={item.id + item.status}>{t(returnLabels[item.status])} · {item.items.reduce((sum, line) => sum + line.quantity, 0)} · {money.format(item.refundCents / 100)}</p>
             ))}
           </section>
         )}
@@ -68,6 +80,10 @@ export default async function OrderPage({ params, searchParams }) {
           <Link className="account-link" href={localePath(locale, "/checkout")}>{t("Try checkout again")}</Link>
         )}
         {order.userId && <Link className="account-link" href={localePath(locale, "/account/orders")}>{t("Order history")}</Link>}
+        <nav className="order-page__links" aria-label={t("Store policies")}>
+          <Link className="account-link" href={localePath(locale, "/policies/delivery")}>{t("Shipping and tracking")}</Link>
+          <Link className="account-link" href={localePath(locale, "/policies/returns")}>{t("Returns and refunds")}</Link>
+        </nav>
       </div>
     </main>
   );

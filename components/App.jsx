@@ -4,6 +4,7 @@
    ============================================================ */
 import { createContext, useContext, useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 import { Marquee } from "@/components/Marquee";
 import { Header } from "@/components/Header";
 import { MobileSheet } from "@/components/MobileSheet";
@@ -136,33 +137,35 @@ export default function App({ children, products, categories, collections, accou
 
   return (
     <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items }}>
-      <Marquee />
-      <Header
-        light={pathname === href()}
-        onNav={navigate}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenMenu={() => setMenuOpen(true)}
-        cartCount={cartCount}
-        favCount={products.filter((item) => favs.has(item.id)).length}
-        categories={categories}
-        collections={collections}
-      />
+      <MotionConfig reducedMotion="user">
+        <Marquee />
+        <Header
+          light={pathname === href()}
+          onNav={navigate}
+          onOpenCart={() => setCartOpen(true)}
+          onOpenMenu={() => setMenuOpen(true)}
+          cartCount={cartCount}
+          favCount={products.filter((item) => favs.has(item.id)).length}
+          categories={categories}
+          collections={collections}
+        />
 
-      {children}
+        {children}
 
-      <Footer />
+        <Footer />
 
-      <CartDrawer
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
-        items={items}
-        onQty={changeQty}
-        onRemove={removeItem}
-        onNav={navigate}
-      />
-      <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} onNav={navigate} />
+        <CartDrawer
+          open={cartOpen}
+          onClose={() => setCartOpen(false)}
+          items={items}
+          onQty={changeQty}
+          onRemove={removeItem}
+          onNav={navigate}
+        />
+        <MobileSheet open={menuOpen} onClose={() => setMenuOpen(false)} onNav={navigate} />
 
-      <Toast msg={toast} />
+        <Toast msg={toast} />
+      </MotionConfig>
     </StorefrontContext.Provider>
   );
 }

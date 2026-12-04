@@ -13,6 +13,15 @@ import { fulfillOrder, processReturn } from "../actions";
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
+const nextStages = {
+  PAID: ["PACKED"],
+  PACKED: ["SHIPPED"],
+  SHIPPED: ["AT_HUB", "IN_FLIGHT"],
+  IN_FLIGHT: ["AT_HUB"],
+  AT_HUB: ["OUT_FOR_DELIVERY"],
+  OUT_FOR_DELIVERY: ["DELIVERED"],
+};
+
 export default async function AdminOrderPage({ params }) {
   const { locale, id } = await params;
   const session = await getSession();
@@ -40,16 +49,18 @@ export default async function AdminOrderPage({ params }) {
         </ul>
         <p><strong>{t("Total")} · {money.format(order.totalCents / 100)}</strong></p>
         {order.trackingCode && <p>{t("Demo tracking code")} · {order.trackingCode}</p>}
-        {order.status === "PAID" && (
-          <CatalogForm action={fulfillOrder.bind(null, order.id)} submitLabel="Mark as shipped">
-            <input type="hidden" name="status" value="SHIPPED" />
-            <label>{t("Demo tracking code")}<input name="tracking" maxLength={100} required /></label>
-          </CatalogForm>
-        )}
-        {order.status === "SHIPPED" && (
-          <CatalogForm action={fulfillOrder.bind(null, order.id)} submitLabel="Mark as delivered">
-            <input type="hidden" name="status" value="DELIVERED" />
-          </CatalogForm>
+        {nextStages[order.status] && (
+          <section className="catalog-details-section">
+            <h2>{t("Delivery progress")}</h2>
+            <CatalogForm key={order.status} action={fulfillOrder.bind(null, order.id)} submitLabel="Update delivery">
+              <label>{t("Next stage")}
+                <select name="status">
+                  {nextStages[order.status].map((stage) => <option key={stage} value={stage}>{t(orderLabels[stage])}</option>)}
+                </select>
+              </label>
+              {order.status === "PACKED" && <label>{t("Demo tracking code")}<input name="tracking" maxLength={100} required /></label>}
+            </CatalogForm>
+          </section>
         )}
         <section className="catalog-details-section">
           <h2>{t("Returns")}</h2>
