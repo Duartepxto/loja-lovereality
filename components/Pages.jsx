@@ -35,6 +35,11 @@ function ShopCategories({ products }) {
   const { href, locale } = useLanguage();
   const rail = useRef(null);
   const { handlers, preventDragClick } = useRailDrag(rail);
+  const entries = categoryLooks.flatMap(([productId, lookId, name]) => {
+    const product = products.find(item => item.id === productId);
+    const look = autumnLooks.find(item => item.id === lookId);
+    return product && look ? [{ product, look, name }] : [];
+  });
   const [label, previous, next] = {
     pt: ["Comprar por categoria", "Categorias anteriores", "Mais categorias"],
     en: ["Shop by category", "Previous categories", "More categories"],
@@ -46,19 +51,16 @@ function ShopCategories({ products }) {
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     viewport.scrollBy({ left: direction * distance, behavior });
   }
+  if (!entries.length) return null;
   return (
     <nav className="shop-category-section" aria-label={label}>
       <div className="shop-categories" ref={rail} {...handlers}>
-        {categoryLooks.map(([productId, lookId, name]) => {
-          const product = products.find(item => item.id === productId);
-          const look = autumnLooks.find(item => item.id === lookId);
-          return product && (
-            <Link key={productId} href={href("/catalog/" + product.categorySlug)} draggable={false} onClick={preventDragClick}>
-              <img src={look.image} alt="" loading="lazy" draggable={false} />
-              <span>{name[locale]}</span>
-            </Link>
-          );
-        })}
+        {entries.map(({ product, look, name }) => (
+          <Link key={product.id} href={href("/catalog/" + product.categorySlug)} draggable={false} onClick={preventDragClick}>
+            <img src={look.image} alt="" loading="lazy" draggable={false} />
+            <span>{name[locale]}</span>
+          </Link>
+        ))}
       </div>
       <button className="shop-category-section__prev" type="button" aria-label={previous} onClick={() => step(-1)}>←</button>
       <button className="shop-category-section__next" type="button" aria-label={next} onClick={() => step(1)}>→</button>
@@ -91,12 +93,11 @@ export function Home({ products, collections }) {
           <Link className="btn btn--lg btn--outline-cream" href={href(collection?.slug === autumnCollection ? `/collections/${autumnCollection}` : "/catalog")}>{t("Shop Now")}</Link>
         </div>
       </section>
-      {collection && <ShopCategories products={products} />}
       {studioProducts.length > 0 && (
         <section className="home-arrivals" aria-label={t("Shop")}>
           {studioProducts.map(product => (
             <Link key={product.id} href={href("/products/" + product.id)} aria-label={product.name}>
-              <ProductImage product={product} />
+              <img src={`/autumn/ultima-volta/estudio-${product.id}.webp`} alt="" loading="lazy" />
             </Link>
           ))}
         </section>
@@ -112,6 +113,12 @@ export function Home({ products, collections }) {
             ))}
           </div>
           <LookRail />
+          <div className="home-collection-link">
+            <Link href={href("/collections/" + collection.slug)}>
+              <strong>Última Volta</strong>
+              <span>{{ pt: "Ver coleção", en: "Explore the collection", es: "Ver colección" }[locale]}</span>
+            </Link>
+          </div>
         </>
       )}
     </main>
@@ -198,7 +205,7 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
   );
 }
 
-export function Product({ p, favs, onFav, onAdd }) {
+export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
   const { href, locale, price, t } = useLanguage();
   const [color, setColor] = useState(p.colors[0]?.code);
   const [size, setSize] = useState(null);
@@ -313,6 +320,7 @@ export function Product({ p, favs, onFav, onAdd }) {
           </div>
         </div>
       </div>
+      {categoryProducts.length > 0 && <ShopCategories products={categoryProducts} />}
     </main>
   );
 }

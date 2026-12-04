@@ -1305,9 +1305,14 @@ body:has(.store-loader) { overflow: hidden; }
 .shop-category-section__prev { left: 8px; }
 .shop-category-section__next { right: 8px; }
 
-.home-arrivals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
-.home-arrivals .product-photo { width: 100%; aspect-ratio: 4 / 5; }
-.home-arrivals .ph { aspect-ratio: 4 / 5; }
+.home-arrivals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #e8e5df; }
+.home-arrivals img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; padding: 11% 10%; }
+.home-collection-link { background: var(--cream); }
+.home-collection-link a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; padding: clamp(24px, 4vw, 58px) clamp(16px, 4vw, 56px); }
+.home-collection-link strong { font: 700 clamp(28px, 4vw, 60px)/1 var(--font-display); color: var(--green-deep); }
+.home-collection-link span { font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.product-page > .shop-category-section { margin-top: clamp(24px, 4vw, 60px); }
+.product-page + .community { margin-top: 0; }
 .home-arrivals a:focus-visible { outline-offset: -4px; }
 .look-heading { padding: 12px clamp(10px, 2vw, 24px) 0; }
 .store-home .look-strip { gap: 1px; }

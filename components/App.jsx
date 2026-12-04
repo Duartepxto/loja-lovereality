@@ -133,8 +133,9 @@ export default function App({ children, products, categories, collections, accou
 
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
 
+  const hasAutumnCollection = collections.some(collection => collection.slug === autumnCollection);
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts: hasAutumnCollection ? products : [] }}>
       <MotionConfig reducedMotion="user">
         <Marquee />
         <Header
@@ -148,7 +149,7 @@ export default function App({ children, products, categories, collections, accou
 
         {children}
 
-        <Footer showCommunity={collections.some(collection => collection.slug === autumnCollection)} />
+        <Footer showCommunity={hasAutumnCollection} />
 
         <CartDrawer
           open={cartOpen}
@@ -170,12 +171,12 @@ export function useCheckoutItems() {
 }
 
 export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
-  const { favs, toggleFav, addToCart } = useContext(StorefrontContext);
+  const { favs, toggleFav, addToCart, categoryProducts } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
   if (view === "home") return <Home products={products} collections={collections} />;
   if (view === "collections") return <CollectionsPage collections={collections} />;
-  if (view === "product") return <Product key={product.id} p={product} {...productActions} />;
+  if (view === "product") return <Product key={product.id} p={product} categoryProducts={categoryProducts} {...productActions} />;
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
