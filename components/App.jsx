@@ -173,9 +173,9 @@ export function StorefrontView({ view, title, products, product, collections, fi
   const { favs, toggleFav, addToCart } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
-  if (view === "home") return <Home products={products} collections={collections} {...productActions} />;
+  if (view === "home") return <Home products={products} collections={collections} />;
   if (view === "collections") return <CollectionsPage collections={collections} />;
-  if (view === "product") return <Product key={product.id} p={product} products={products} {...productActions} />;
+  if (view === "product") return <Product key={product.id} p={product} {...productActions} />;
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }

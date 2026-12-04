@@ -1,12 +1,12 @@
 # Última Volta
 
-Campanha de demonstração para a coleção Outono 26 da LoveReality. A página inicial abre com uma composição de bonés sobre madeira. A paragem de elétrico introduz a coleção e os retratos de corpo inteiro permitem explorar cada conjunto.
+Campanha de demonstração para a coleção Outono 26 da LoveReality. A página inicial abre com dois painéis fotográficos, um look de corpo inteiro à porta de um edifício de azulejos e um pormenor de malha e casaco verde. A paragem de elétrico introduz a coleção e os retratos de corpo inteiro permitem explorar cada conjunto.
 
 ## Fotografias no site
 
 | Local | Conteúdo |
 |---|---|
-| Início | [Natureza-morta com bonés LR](../public/autumn/ultima-volta/chapeus.webp) com acesso à coleção |
+| Início | [Look de abertura](../public/autumn/ultima-volta/abertura-look.webp) e [pormenor da malha](../public/autumn/ultima-volta/abertura-detalhe.webp), com acesso à coleção |
 | Outono 26 | [Banner na paragem de elétrico](../public/autumn/ultima-volta/campanha-colecao-v2.webp) e acesso ao lookbook |
 | Lookbook | [Malha e ganga](../public/autumn/ultima-volta/campanha-look-lince-v3.webp) e [Camadas ao anoitecer](../public/autumn/ultima-volta/campanha-look-noite.webp) e oito retratos verticais em cenários portugueses, com ligações às peças dos dez looks |
 | Fichas de produto | Peça isolada, fotografia em uso e pormenores quando ajudam a perceber o acabamento. Os boxers têm uma segunda fotografia de estúdio e o pingente é mostrado preso a uma alça. |
