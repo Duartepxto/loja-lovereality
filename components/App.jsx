@@ -134,9 +134,9 @@ export default function App({ children, products, categories, collections, accou
 
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
 
-  const hasAutumnCollection = collections.some(collection => collection.slug === autumnCollection);
+  const categoryProducts = collections.some(collection => collection.slug === autumnCollection) ? products : [];
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts: hasAutumnCollection ? products : [] }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts }}>
       <MotionConfig reducedMotion="user">
         <StoreLoadingProvider>
           <Marquee />
@@ -152,7 +152,7 @@ export default function App({ children, products, categories, collections, accou
 
           {children}
 
-          <Footer showCommunity={hasAutumnCollection} />
+          <Footer communityProducts={categoryProducts} />
 
           <CartDrawer
             open={cartOpen}

@@ -1245,8 +1245,8 @@ body:has(.store-loader) { overflow: hidden; }
 }
 .community__viewport { overflow: hidden; }
 .community__track, .community__row { display: flex; width: max-content; }
-.community__track { animation: community-loop 95s linear infinite; }
-.community__row a { display: block; width: clamp(144px, 18vw, 340px); border-right: 1px solid var(--cream); }
+.community__track { animation: community-loop 62s linear infinite; }
+.community__row a { display: block; width: max(144px, var(--community-photo-width)); border-right: 1px solid var(--cream); }
 .community__row img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
 .community__row a:focus-visible { outline: 2px solid var(--cream); outline-offset: -4px; }
 @keyframes community-loop { to { transform: translateX(-50%); } }

@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
-import { autumnLooks, autumnLookbookPath } from "@/lib/autumn-campaign";
+import { communityPhotos } from "@/lib/community-photos";
 import { storePolicies } from "@/lib/store-policies";
 
 const communityLabels = {
@@ -10,39 +10,43 @@ const communityLabels = {
   es: "Comunidad LR",
 };
 
-function CommunityStrip() {
+function CommunityStrip({ products }) {
   const { href, locale } = useLanguage();
-  const copy = communityLabels[locale];
+  const catalog = new Map(products.map(product => [product.id, product]));
+  const photos = communityPhotos.filter(photo => catalog.has(photo.product));
+  if (!photos.length) return null;
+
   return (
     <section className="community" aria-labelledby="community-title">
-      <h2 className="rail-overlay-title" id="community-title">{copy}</h2>
-      <div className="community__viewport">
+      <h2 className="rail-overlay-title" id="community-title">{communityLabels[locale]}</h2>
+      <div className="community__viewport" style={{ "--community-photo-width": Math.max(18, 100 / photos.length) + "vw" }}>
         <div className="community__track">
-          <div className="community__row">
-            {autumnLooks.map(look => (
-              <Link key={look.id} href={href(`${autumnLookbookPath}/${look.id}`)} prefetch={false} aria-label={look.title[locale]}>
-                <img src={look.image} alt="" loading="lazy" />
-              </Link>
-            ))}
-          </div>
-          <div className="community__row" aria-hidden="true">
-            {autumnLooks.map(look => (
-              <Link key={look.id} href={href(`${autumnLookbookPath}/${look.id}`)} prefetch={false} tabIndex={-1}>
-                <img src={look.image} alt="" loading="lazy" />
-              </Link>
-            ))}
-          </div>
+          {[false, true].map(duplicate => (
+            <div className="community__row" key={String(duplicate)} aria-hidden={duplicate || undefined}>
+              {photos.map(photo => (
+                <Link
+                  key={photo.id}
+                  href={href("/products/" + photo.product)}
+                  prefetch={false}
+                  tabIndex={duplicate ? -1 : undefined}
+                  aria-label={duplicate ? undefined : photo.title[locale] + " · " + catalog.get(photo.product).name}
+                >
+                  <img src={`/community/${photo.id}.webp`} alt="" loading="lazy" />
+                </Link>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-export function Footer({ showCommunity }) {
+export function Footer({ communityProducts }) {
   const { href, t } = useLanguage();
   return (
     <>
-      {showCommunity && <CommunityStrip />}
+      <CommunityStrip products={communityProducts} />
       <div className="footer-reveal">
         <footer className="footer">
           <div className="wrap">

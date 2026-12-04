@@ -10,6 +10,7 @@ Campanha de demonstração para a coleção Outono 26 da LoveReality. A página 
 | Montra de estúdio | Quatro recortes ImageGen das fotografias de catálogo, sobre o [mesmo cenário de estúdio](../public/autumn/ultima-volta/fundo-estudio.webp). O cenário gerado tem papel de estúdio em castanho quente, luz suave de cima e da esquerda, textura discreta e sombra difusa. O pedido de geração preserva a silhueta, a cor, as costuras, as etiquetas e os bordados de cada peça. |
 | Outono 26 | [Banner na paragem de elétrico](../public/autumn/ultima-volta/campanha-colecao-v2.webp) e acesso ao lookbook |
 | Lookbook | [Malha e ganga](../public/autumn/ultima-volta/campanha-look-lince-v3.webp) e [Camadas ao anoitecer](../public/autumn/ultima-volta/campanha-look-noite.webp) e oito retratos verticais em cenários portugueses, com ligações às peças dos dez looks |
+| Comunidade LR | Seis fotografias próprias em `public/community`, com cenas de rua em Portugal. Mercado, comboio, livros, café, bicicleta e loja de discos. Cada fotografia abre a ficha de uma peça em destaque. |
 | Fichas de produto | Peça isolada, fotografia em uso e pormenores quando ajudam a perceber o acabamento. Os boxers têm uma segunda fotografia de estúdio e o pingente é mostrado preso a uma alça. |
 
 O catálogo de demonstração carrega as imagens na ordem da galeria. A atualização das fotos semeadas só substitui uma galeria existente quando contém unicamente a imagem original, na posição original e com as legendas originais. A equipa pode gerir as imagens de cada produto no editor de catálogo.
@@ -37,3 +38,5 @@ As versões desta tabela são propostas visuais. A primeira de cada linha corres
 ## Produção
 
 Imagens geradas com ImageGen. A fotografia de catálogo usa fundo neutro, luz lateral e formato vertical. As fotografias em uso mostram o volume e o caimento e os pormenores mostram bordados, etiquetas ou costuras. A fotografia editorial usa luz de outono, madeira, calçada e azulejo. A paleta combina creme, azul-marinho, verde floresta, bordô, argila e preto lavado. Os ficheiros exportados para a loja estão em WebP.
+
+Para a Comunidade LR, os pedidos ao ImageGen usaram retratos verticais inspirados em fotografia documental de rua, com personagens fictícias, luz natural, gestos espontâneos e roupa LoveReality identificada por pequenos detalhes LR.
