@@ -42,7 +42,7 @@ export function Home({ products, collections, favs, onFav }) {
           <ProductGrid products={products.slice(0, 4)} favs={favs} onFav={onFav} />
         </div>
       </section>
-      {collection && <LookRail products={products} />}
+      {collection && <LookRail />}
     </main>
   );
 }
@@ -202,7 +202,7 @@ export function Product({ p, products, favs, onFav, onAdd }) {
               </button>
             </div>
             <p className="pdp__availability">{t("Shipping and returns are simulated in this demo.")}</p>
-            {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}#${look.id}`)}>Lookbook</Link>}
+            {look && <Link className="pdp__lookbook" href={href(`${autumnLookbookPath}/${look.id}`)}>Lookbook</Link>}
           </div>
         </div>
       </div>
