@@ -71,9 +71,14 @@ const campaignFeatures = {
   noite: { pt: "Casacos", en: "Jackets", es: "Chaquetas" },
 };
 
+const studioProductIds = ["limiar-bomber", "serra-knit", "lastro-jeans", "abrigo-hoodie"];
+
 export function Home({ products, collections }) {
   const { href, t, locale } = useLanguage();
   const collection = collections.find(item => item.slug === autumnCollection);
+  const studioProducts = studioProductIds
+    .map(id => products.find(product => product.id === id))
+    .filter(product => product?.images.length);
   return (
     <main className="store-home">
       <section className="hero hero--autumn">
@@ -86,14 +91,16 @@ export function Home({ products, collections }) {
           <Link className="btn btn--lg btn--outline-cream" href={href(collection?.slug === autumnCollection ? `/collections/${autumnCollection}` : "/catalog")}>{t("Shop Now")}</Link>
         </div>
       </section>
-      <div className="home-arrivals" aria-label={t("New In")}>
-        {products.slice(-4).reverse().map(product => (
-          <Link key={product.id} href={href("/products/" + product.id)} aria-label={product.name}>
-            <ProductImage product={product} index={1} />
-          </Link>
-        ))}
-      </div>
       {collection && <ShopCategories products={products} />}
+      {studioProducts.length > 0 && (
+        <section className="home-arrivals" aria-label={t("Shop")}>
+          {studioProducts.map(product => (
+            <Link key={product.id} href={href("/products/" + product.id)} aria-label={product.name}>
+              <ProductImage product={product} />
+            </Link>
+          ))}
+        </section>
+      )}
       {collection && (
         <>
           <div className="look-pair">
@@ -322,7 +329,7 @@ export function CollectionsPage({ collections }) {
               {collection.slug === autumnCollection
                 ? <img className="collection-card__photo" src={autumnHero} alt="" loading="lazy" />
                 : <Placeholder tone={collection.tone} />}
-              <span className="collection-card__caption">{collection.slug === autumnCollection && <strong>Última Volta</strong>}{collection.name} ↗</span>
+              <span className="collection-card__caption">{collection.slug === autumnCollection && <strong>Última Volta</strong>}{collection.name}</span>
             </Link>
           ))}
         </div>

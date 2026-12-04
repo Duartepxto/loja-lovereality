@@ -50,8 +50,8 @@ export function LookRail() {
     rail.current.scrollBy({ left: direction * (rail.current.firstElementChild.offsetWidth + parseFloat(getComputedStyle(rail.current).columnGap)),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
-  return <section className="look-section">
-    <div className="look-heading"><h2>Lookbook</h2><div>
+  return <section className="look-section" aria-labelledby="home-lookbook-title">
+    <div className="look-heading"><h2 id="home-lookbook-title">Lookbook</h2><div>
       <button onClick={() => step(-1)} aria-label={previous}>←</button>
       <button onClick={() => step(1)} aria-label={next}>→</button>
     </div></div>

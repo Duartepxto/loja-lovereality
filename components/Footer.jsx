@@ -15,9 +15,7 @@ function CommunityStrip() {
   const copy = communityLabels[locale];
   return (
     <section className="community" aria-labelledby="community-title">
-      <div className="community__heading">
-        <h2 id="community-title">{copy}</h2>
-      </div>
+      <h2 className="rail-overlay-title" id="community-title">{copy}</h2>
       <div className="community__viewport">
         <div className="community__track">
           <div className="community__row">

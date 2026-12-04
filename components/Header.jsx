@@ -77,8 +77,8 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
         </section>}
         {panel === "mobile" && <section><h2>{t("Collections")}</h2>
           {collections.map(c => <Link key={c.slug} href={href("/collections/" + c.slug)} onClick={close}>{c.slug === autumnCollection ? "Última Volta · " : ""}{c.name}</Link>)}
-          {campaign && <Link href={href(autumnLookbookPath)} onClick={close}>Lookbook ↗</Link>}
-          <Link className="menu-all" href={href("/collections")} onClick={close}>{t("View all")} ↗</Link>
+          {campaign && <Link href={href(autumnLookbookPath)} onClick={close}>Lookbook</Link>}
+          <Link className="menu-all" href={href("/collections")} onClick={close}>{t("View all")}</Link>
         </section>}
         {campaign && panel === "shop" && <Link className="menu-campaign" href={href("/collections/" + campaign.slug)} onClick={close}>
           <img src="/autumn/ultima-volta/chapeus.webp" alt="" /><span>Última Volta ↗</span>
@@ -90,16 +90,16 @@ export function Header({ onOpenCart, cartCount, favCount, categories, collection
           {collections.map(collection => (
             <Link key={collection.slug} className="collection-menu__card" href={href("/collections/" + collection.slug)} onClick={close}>
               {collection.slug === autumnCollection && <img src={autumnCollectionBanner} alt="" />}
-              <span>{collection.slug === autumnCollection ? "Última Volta" : collection.name} ↗</span>
+              <span>{collection.slug === autumnCollection ? "Última Volta" : collection.name}</span>
             </Link>
           ))}
           {campaign && (
             <Link className="collection-menu__card" href={href(autumnLookbookPath)} onClick={close}>
               <img src="/autumn/ultima-volta/campanha-look-noite.webp" alt="" />
-              <span>Lookbook ↗</span>
+              <span>Lookbook</span>
             </Link>
           )}
-          <Link className="collection-menu__card collection-menu__all" href={href("/collections")} onClick={close}>{t("View all")} ↗</Link>
+          <Link className="collection-menu__card collection-menu__all" href={href("/collections")} onClick={close}>{t("View all")}</Link>
         </nav>
       )}
     </header>
