@@ -237,15 +237,35 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
   const [size, setSize] = useState(null);
   const photoFrames = useRef([]);
   const purchaseArea = useRef(null);
+  const inlinePurchase = useRef(null);
   const sizePicker = useRef(null);
   const [dockVisible, setDockVisible] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setDockVisible(entry.isIntersecting), {
-      rootMargin: "0px 0px -90px 0px",
-    });
-    observer.observe(purchaseArea.current);
-    return () => observer.disconnect();
+    const mobile = matchMedia("(max-width: 860px)");
+    const area = purchaseArea.current;
+    const action = inlinePurchase.current;
+    function updateDock() {
+      if (!mobile.matches) {
+        setDockVisible(false);
+        return;
+      }
+      const viewportBottom = window.innerHeight;
+      setDockVisible(area.getBoundingClientRect().top < viewportBottom
+        && action.getBoundingClientRect().bottom > viewportBottom);
+    }
+
+    const observer = new ResizeObserver(updateDock);
+    observer.observe(area);
+    observer.observe(action);
+    window.addEventListener("scroll", updateDock, { passive: true });
+    window.addEventListener("resize", updateDock);
+    updateDock();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateDock);
+      window.removeEventListener("resize", updateDock);
+    };
   }, []);
 
   function focusSizes() {
@@ -338,7 +358,7 @@ export function Product({ p, categoryProducts, favs, onFav, onAdd }) {
               {selected?.stock > 0 ? t("In stock") : available && sizes.some((variant) => variant.stock > 0)
                 ? t("Please select a size.") : t("Out of stock")}
             </p>
-            <div className="pdp__cta">
+            <div className="pdp__cta" ref={inlinePurchase}>
               <button
                 className="btn btn--block btn--lg product-add"
                 onPointerEnter={setCartHoverOrigin}

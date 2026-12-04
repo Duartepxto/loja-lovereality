@@ -1462,7 +1462,6 @@ body:has(.mobile-store-menu[open], .drawer.open) { overflow: hidden; }
   .product-gallery__frames { grid-row: 1; grid-auto-columns: 94%; }
   .product-gallery__frames .product-photo { aspect-ratio: 4 / 5; object-fit: contain; background: var(--cream-2); }
   .product-page .pdp__info { padding: 10px 12px 22px; }
-  .product-page .pdp__cta { display: none; }
   .product-page .pdp__sizes { flex-wrap: wrap; }
   .product-page .size-btn { min-height: 44px; }
   .mobile-purchase {
