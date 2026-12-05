@@ -48,6 +48,7 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 
 - Set `CATALOG_EDITOR_DATABASE_URL` in `.env.local` for the editor account. It needs `SELECT` on the catalog tables, `INSERT` on products and variants, `UPDATE (priceCents, updatedAt, categoryId, featured, status)` on `Product`, and `UPDATE (stock, active)` on `ProductVariant`. Grant `SELECT, INSERT, UPDATE` on `Category`, `Collection`, and `ProductTranslation`, `SELECT, INSERT, DELETE` on `_CollectionToProduct` and `ProductTag`, and `SELECT, INSERT, UPDATE, DELETE` on `ProductImage`. Apply the migrations before granting access to the tables. The catalog editor needs no access to authentication or customer tables.
 - Sign in as owner or admin, then open **Store management → Manage catalog**. Search by name or SKU. New products start as drafts. Set the translated details, category, price and an active variant before publishing. Position controls image order. Use an HTTPS image URL or a path to an image already under `public/`.
+- The **Size guide** in each product's editor stores garment measurements in centimetres, shared across colours for each size. After applying the migration, grant the catalog editor `SELECT, INSERT, UPDATE, DELETE` on `ProductSizeMeasurement`. The storefront connection needs only `SELECT`. The demo seed marks sample measurements with an asterisk in the storefront.
 
 ## Orders, returns and account data
 

@@ -7,8 +7,9 @@ import { requireCatalogAccess, catalogProductName, catalogStatusLabel, listCatal
 import { localizedName } from "@/lib/catalog.server";
 import { translate } from "@/lib/dictionaries";
 import { localePath, locales } from "@/lib/locales.mjs";
+import { measurementFields } from "@/lib/size-measurements.mjs";
 import { savePrice, saveStock } from "../actions";
-import { addVariant, saveImage, saveProduct, savePublication, setVariantActive } from "../details-actions";
+import { addVariant, saveImage, saveProduct, savePublication, saveSizeMeasurements, setVariantActive } from "../details-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function EditProductPage({ params }) {
       id: true, slug: true, priceCents: true, status: true, categoryId: true, featured: true,
       translations: true, collections: { select: { id: true } },
       ...(tagsEnabled && { tags: { orderBy: { label: "asc" }, select: { label: true } } }),
+      sizeMeasurements: { select: { size: true, values: true, isDemo: true } },
       images: { orderBy: [{ position: "asc" }, { id: "asc" }] },
       variants: {
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -100,6 +102,29 @@ export default async function EditProductPage({ params }) {
                 </details>
               ))}
             </details>
+            {product.variants.length > 0 && (
+              <details className="catalog-details-section">
+                <summary>{t("Size guide")}</summary>
+                <p>{t("Garment measurements in centimetres.")}</p>
+                {product.sizeMeasurements.some(row => row.isDemo) && <p>{t("Rows marked * use demonstration measurements.")}</p>}
+                {[...new Set(product.variants.map(item => item.size))].map(size => {
+                  const row = product.sizeMeasurements.find(item => item.size === size);
+                  return (
+                    <details key={size}>
+                      <summary>{size === "ONE" ? t("One size") : size}{row?.isDemo ? " *" : ""}</summary>
+                      <CatalogForm action={saveSizeMeasurements.bind(null, product.id, size)}
+                        removeLabel={row ? "Remove measurements" : undefined}>
+                        {Object.entries(measurementFields).map(([field, label]) => (
+                          <label key={field}>{t(label)} (cm)
+                            <input name={field} inputMode="decimal" maxLength={5} defaultValue={row?.values?.[field] ?? ""} />
+                          </label>
+                        ))}
+                      </CatalogForm>
+                    </details>
+                  );
+                })}
+              </details>
+            )}
             <h2>{t("Stock by variant")}</h2>
             <details className="catalog-details-section">
               <summary>{t("Add variant")}</summary>

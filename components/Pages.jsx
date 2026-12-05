@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { mainlandFreeShippingCents } from "@/lib/delivery";
 import { trouserCategories } from "@/lib/catalog-groups";
 import { catalogEntries, productPath, productPhotos } from "@/lib/product-colors.mjs";
+import { measurementFields } from "@/lib/size-measurements.mjs";
 
 import { autumnHero } from "@/lib/autumn-media";
 import { autumnCollection, autumnLooks } from "@/lib/autumn-campaign";
@@ -244,7 +245,37 @@ function ProductDisclosure({ label, children }) {
   </details>;
 }
 
-export function Product({ p, initialColor, catalogProducts, favs, onFav, onAdd }) {
+function SizeGuide({ sizes, measurements }) {
+  const { t, locale } = useLanguage();
+  const bySize = new Map(measurements.map(row => [row.size, row]));
+  const rows = sizes.map(({ size }) => bySize.get(size)).filter(Boolean);
+  const columns = Object.entries(measurementFields).filter(([field]) =>
+    rows.some(({ values }) => Number.isFinite(values?.[field])));
+  if (!columns.length) return <p>{t("Measurements are unavailable for this piece.")}</p>;
+  const number = new Intl.NumberFormat(locale);
+  return <>
+    <p>{t("Garment measurements in centimetres.")}</p>
+    {rows.some(row => row.isDemo) && <p>{t("Rows marked * use demonstration measurements.")}</p>}
+    <div className="size-guide__scroll" role="region" aria-label={t("Size guide")} tabIndex={0}>
+      <table className="size-guide__table">
+        <thead><tr>
+          <th scope="col">{t("Size")}</th>
+          {columns.map(([field, label]) => <th key={field} scope="col">{t(label)}</th>)}
+        </tr></thead>
+        <tbody>
+          {rows.map(({ size, values, isDemo }) => (
+            <tr key={size}>
+              <th scope="row">{size === "ONE" ? t("One size") : size}{isDemo ? " *" : ""}</th>
+              {columns.map(([field]) => <td key={field}>{Number.isFinite(values[field]) ? number.format(values[field]) : "—"}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </>;
+}
+
+export function Product({ p, initialColor, sizeMeasurements = [], catalogProducts, favs, onFav, onAdd }) {
   const { href, locale, price, t } = useLanguage();
   const [color, setColor] = useState(initialColor ?? p.colors[0]?.code);
   const [previewColor, setPreviewColor] = useState(null);
@@ -355,9 +386,9 @@ export function Product({ p, initialColor, catalogProducts, favs, onFav, onAdd }
     }
   }
   const productCopy = {
-    pt: { details: "Detalhes da peça", color: "Cor escolhida" },
-    en: { details: "Product details", color: "Selected colour" },
-    es: { details: "Detalles de la prenda", color: "Color seleccionado" },
+    pt: { details: "Detalhes da peça" },
+    en: { details: "Product details" },
+    es: { details: "Detalles de la prenda" },
   }[locale];
 
   return (
@@ -464,12 +495,7 @@ export function Product({ p, initialColor, catalogProducts, favs, onFav, onAdd }
               {p.blurb && <ProductDisclosure label={productCopy.details}><p>{p.blurb}</p></ProductDisclosure>}
               {sizes.length > 0 && (
                 <ProductDisclosure label={t("Size guide")}>
-                  <p>{productCopy.color} · {p.colors.find(item => item.code === color)?.label}</p>
-                  <p>{t("Measurements are unavailable for this piece.")}</p>
-                  <ul>{sizes.map(variant => (
-                    <li key={variant.sku}><strong>{variant.size === "ONE" ? t("One size") : variant.size}</strong>
-                      <span>{t(variant.stock > 0 ? "In stock" : "Out of stock")}</span></li>
-                  ))}</ul>
+                  <SizeGuide sizes={sizes} measurements={sizeMeasurements} />
                 </ProductDisclosure>
               )}
               <ProductDisclosure label={t("Shipping and returns")}>

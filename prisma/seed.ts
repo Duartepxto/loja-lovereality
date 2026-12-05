@@ -2,6 +2,7 @@ import { config } from "dotenv";
 import { createDatabase } from "../lib/database";
 import { collection, demoProducts, palette } from "../lib/catalog-fixtures";
 import { autumnProductImages } from "../lib/autumn-media";
+import { demoSizeMeasurements } from "../lib/size-measurements.mjs";
 
 config({ path: ".env.database.local", quiet: true });
 
@@ -47,6 +48,21 @@ async function seed() {
             },
           },
         });
+        const sizesDocumented = await transaction.productSizeMeasurement.count({ where: { productId: row.id } });
+        if (!sizesDocumented) {
+          const variants = await transaction.productVariant.findMany({
+            where: { productId: row.id, active: true },
+            select: { size: true },
+          });
+          const activeSizes = new Set(variants.map(({ size }) => size));
+          const demoMeasurements: { size: string; values: Record<string, number>; isDemo: boolean }[] =
+            demoSizeMeasurements(product.category.slug, product.sizes);
+          const measurements = demoMeasurements.filter(({ size }) => activeSizes.has(size));
+          if (measurements.length) await transaction.productSizeMeasurement.createMany({
+            data: measurements.map(measurement => ({ ...measurement, productId: row.id })),
+            skipDuplicates: true,
+          });
+        }
         const images = autumnProductImages(product.slug);
         if (!images.length) continue;
 

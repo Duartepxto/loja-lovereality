@@ -4,6 +4,7 @@ import { createDatabase } from "./database";
 import { collection, demoProducts } from "./catalog-fixtures";
 import { autumnColorImages, autumnProductImages } from "./autumn-media";
 import { trouserCategories } from "./catalog-groups";
+import { demoSizeMeasurements } from "./size-measurements.mjs";
 
 type ProductRow = {
   slug: string;
@@ -141,4 +142,14 @@ export async function getCatalogSection(locale: string, slug: string) {
 export async function getStoreProduct(locale: string, slug: string) {
   const { products } = await loadCatalog(locale);
   return products.find((product) => product.id === slug);
+}
+
+export async function getStoreSizeMeasurements(slug: string) {
+  const db = getDatabase();
+  if (db) return db.productSizeMeasurement.findMany({
+    where: { product: { slug, status: "PUBLISHED" } },
+    select: { size: true, values: true, isDemo: true },
+  });
+  const sample = demoProducts.find(product => product.slug === slug);
+  return sample ? demoSizeMeasurements(sample.category.slug, sample.sizes) : [];
 }

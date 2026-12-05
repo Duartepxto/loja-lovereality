@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getCatalogEditor } from "@/lib/catalog-editor.server";
 import { requireStaffWrite } from "@/lib/staff-write.server";
 import { localePath, locales } from "@/lib/locales.mjs";
+import { parseMeasurements } from "@/lib/size-measurements.mjs";
 
 type Result = { message: string; saved?: boolean };
 type Editor = NonNullable<ReturnType<typeof getCatalogEditor>>;
@@ -136,6 +137,25 @@ export async function setVariantActive(productId: number, variantId: number, _: 
     });
     return updated.count === 1;
   });
+}
+
+export async function saveSizeMeasurements(productId: number, size: string, _: Result, form: FormData) {
+  const where = { productId, size };
+  if (form.get("operation") === "remove") {
+    return mutate(async database => (await database.productSizeMeasurement.deleteMany({ where })).count === 1);
+  }
+  const values = parseMeasurements(form);
+  if (!values) return { message: "Enter at least one valid measurement in centimetres." };
+  return mutate(database => database.$transaction(async transaction => {
+    const variant = await transaction.productVariant.findFirst({ where, select: { id: true } });
+    if (!variant) return false;
+    await transaction.productSizeMeasurement.upsert({
+      where: { productId_size: where },
+      create: { ...where, values },
+      update: { values, isDemo: false },
+    });
+    return true;
+  }));
 }
 
 export async function saveImage(productId: number, imageId: number | null, _: Result, form: FormData) {

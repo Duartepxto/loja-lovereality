@@ -37,6 +37,7 @@ model Product {
   collections  Collection[]
   translations ProductTranslation[]
   variants     ProductVariant[]
+  sizeMeasurements ProductSizeMeasurement[]
   images       ProductImage[]
   tags         ProductTag[]
   favorites    CustomerFavorite[]
@@ -47,6 +48,16 @@ model Product {
   updatedAt    DateTime             @updatedAt
 
   @@index([status, categoryId])
+}
+
+model ProductSizeMeasurement {
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   Int
+  size        String  @db.VarChar(20)
+  values      Json
+  isDemo      Boolean @default(false)
+
+  @@id([productId, size])
 }
 
 model ProductTag {
