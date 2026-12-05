@@ -3,6 +3,7 @@
    LoveReality — shared storefront state
    ============================================================ */
 import { createContext, useContext, useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { Marquee } from "@/components/Marquee";
@@ -135,15 +136,16 @@ export default function App({ children, products, categories, collections, accou
   const cartCount = items.reduce((s, it) => s + it.qty, 0);
 
   const categoryProducts = collections.some(collection => collection.slug === autumnCollection) ? products : [];
+  const checkout = pathname === href("/checkout");
   const standalone = ["/account", "/admin", "/orders"].some((route) => {
     const root = href(route);
     return pathname === root || pathname?.startsWith(root + "/");
   });
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, categoryProducts, shopCategories: categories }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, cartReady: Boolean(customerShop) || cartLoaded, categoryProducts }}>
       <MotionConfig reducedMotion="user">
         <StoreLoadingProvider>
-          {!standalone && <><Marquee />
+          {!standalone && !checkout && <><Marquee />
           <Header
             key={pathname}
             overlayOnHome={pathname === href()}
@@ -154,10 +156,18 @@ export default function App({ children, products, categories, collections, accou
             collections={collections}
           /></>}
 
+          {checkout && <header className="checkout-header">
+            <Link className="workspace-wordmark" href={href()}>LoveReality<sup>®</sup></Link>
+            <div className="checkout-header__actions">
+              <Link href={href("/catalog")}>{t("Back to shop")}</Link>
+              <button type="button" onClick={() => setCartOpen(true)}>{t("Cart")} ({cartCount})</button>
+            </div>
+          </header>}
+
           {children}
 
-          {!standalone && <>
-            <Footer communityProducts={categoryProducts} />
+          {!standalone && !checkout && <Footer communityProducts={categoryProducts} />}
+          {!standalone && (
             <CartDrawer
               open={cartOpen}
               onClose={() => setCartOpen(false)}
@@ -166,7 +176,7 @@ export default function App({ children, products, categories, collections, accou
               onRemove={removeItem}
               onNav={navigate}
             />
-          </>}
+          )}
 
           <Toast msg={toast} />
         </StoreLoadingProvider>
@@ -175,12 +185,13 @@ export default function App({ children, products, categories, collections, accou
   );
 }
 
-export function useCheckoutItems() {
-  return useContext(StorefrontContext).items;
+export function useCheckoutCart() {
+  const { items, cartReady } = useContext(StorefrontContext);
+  return { items, cartReady };
 }
 
 export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
-  const { favs, toggleFav, addToCart, categoryProducts, shopCategories } = useContext(StorefrontContext);
+  const { favs, toggleFav, addToCart, categoryProducts } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
   if (view === "home") return <Home products={products} collections={collections} />;
@@ -189,5 +200,5 @@ export function StorefrontView({ view, title, products, product, collections, fi
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
-  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} navigationCategories={view === "catalog" ? shopCategories : undefined} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
+  return <Collection key={title + (search?.query ?? "")} title={title} products={products} filterable={filterable} search={search} emptyMessage={emptyMessage} intro={intro} {...productActions} />;
 }

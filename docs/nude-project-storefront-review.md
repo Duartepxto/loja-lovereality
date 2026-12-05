@@ -2,6 +2,8 @@
 
 4 de dezembro de 2026 · Desktop e mobile
 
+Revisão após feedback. A compra rápida foi retirada. O painel Filtros reúne categorias agrupadas, tamanhos por letra e ordenação. A comparação abaixo regista o que foi observado e experimentado na primeira versão.
+
 Comparei as páginas públicas da Nude Project para Portugal com o percurso equivalente da LoveReality. A amostra incluiu início, menu, novidades, cartões, filtros, página de produto, carrinho, coleções, comunidade e pontos de acesso a envios, devoluções e seguimento. Inspecionei a referência em cerca de 1 280 px em desktop e 402 px em mobile. A largura útil pode ser menor devido à barra de scroll do navegador.
 
 | Área | O que observei na Nude Project | Aplicação na LoveReality |

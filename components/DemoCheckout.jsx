@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useActionState } from "react";
-import { useCheckoutItems } from "./App";
+import { startTransition, useState, useActionState } from "react";
+import { useCheckoutCart } from "./App";
 import { useLanguage } from "./LanguageProvider";
 import { AddressFields } from "./AddressFields";
+import { ProductImage } from "./ProductImage";
 import { simulatorShipping } from "@/lib/delivery";
 
 export function DemoCheckout({ action, customer, addresses }) {
   const { t, locale, href, price } = useLanguage();
-  const items = useCheckoutItems();
+  const { items, cartReady } = useCheckoutCart();
   const [selected, setSelected] = useState("");
   const [country, setCountry] = useState("PT");
   const [region, setRegion] = useState("mainland");
@@ -34,26 +35,32 @@ export function DemoCheckout({ action, customer, addresses }) {
     }
   }, { message: "" });
 
+  if (!cartReady) return <p className="checkout-empty" role="status">{t("Loading cart")}</p>;
   if (!items.length) return (
-    <div className="catalog-admin-heading">
+    <div className="checkout-empty">
       <p>{t("Your cart is empty.")}</p>
-      <Link className="account-link" href={href("/catalog")}>{t("Shop")}</Link>
+      <Link className="account-link" href={href("/catalog")}>{t("Back to shop")}</Link>
     </div>
   );
   return (
     <>
-      <p>{t("Demo payment. No money will be charged.")}</p>
-      {!customer && (
-        <p>{t("You are checking out as a guest.")} <Link className="account-link" href={href("/account")}>{t("Sign in")}</Link></p>
-      )}
-      <form className="checkout-form" action={submit} onChange={(event) => {
-        if (event.target.name === "country") setCountry(event.target.value);
-        if (event.target.name === "region") setRegion(event.target.value);
-      }}>
+      <form className="checkout-form" action={submit}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (pending) return;
+          const form = new FormData(event.currentTarget);
+          startTransition(() => submit(form));
+        }}
+        onChange={(event) => {
+          if (event.target.name === "country") setCountry(event.target.value);
+        }}>
         <input type="hidden" name="cart" value={JSON.stringify(items.map(({ sku, qty }) => ({ sku, qty })))} />
         <input type="hidden" name="quotedTotal" value={shipping === null ? "" : String(subtotal + shipping)} />
-        <div className="account-form checkout-form__delivery">
+        <section className="account-form checkout-form__delivery">
           <h2>{t("Delivery details")}</h2>
+          {!customer && (
+            <p className="checkout-form__guest">{t("You are checking out as a guest.")} <Link className="account-link" href={href("/account")}>{t("Sign in")}</Link></p>
+          )}
           {!customer && <label>{t("Email")}<input type="email" name="email" maxLength={254} required autoComplete="email" /></label>}
           {!!addresses.length && (
             <label>{t("Saved addresses")}
@@ -78,32 +85,47 @@ export function DemoCheckout({ action, customer, addresses }) {
             </label>
           )}
           {customer && !address && <label className="catalog-checkbox"><input type="checkbox" name="remember" />{t("Save this address for future orders")}</label>}
-        </div>
-        <div className="account-form checkout-form__summary">
+          <div className="account-form checkout-form__payment">
+            <h2>{t("Payment")}</h2>
+            <p>{t("Demo payment. No money will be charged.")}</p>
+            <label>{t("Payment simulation")}
+              <select name="payment">
+                <option value="PAID">{t("Approve payment")}</option>
+                <option value="PAYMENT_FAILED">{t("Decline payment")}</option>
+                <option value="CANCELLED">{t("Cancel payment")}</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section className="checkout-form__summary">
           <h2>{t("Order summary")}</h2>
-          <label>{t("Payment simulation")}
-            <select name="payment" aria-label={t("Payment simulation")}>
-              <option value="PAID">{t("Approve payment")}</option>
-              <option value="PAYMENT_FAILED">{t("Decline payment")}</option>
-              <option value="CANCELLED">{t("Cancel payment")}</option>
-            </select>
-          </label>
-          <ul className="catalog-admin-variants">
+          <ul className="checkout-items">
             {items.map(({ product, variant, sku, qty }) => (
-              <li key={sku}><p>{product.name} · {variant.size} × {qty}</p><p>{price(product.priceCents * qty / 100)}</p></li>
+              <li key={sku}>
+                <span className="checkout-items__photo" aria-hidden="true"><ProductImage product={product} /></span>
+                <div>
+                  <strong>{product.name}</strong>
+                  <p>{variant.size === "ONE" ? t("One size") : variant.size} · {variant.color.label} × {qty}</p>
+                </div>
+                <strong className="checkout-items__price">{price(product.priceCents * qty / 100)}</strong>
+              </li>
             ))}
           </ul>
-          <p>{t("Subtotal")} · {price(subtotal / 100)}</p>
-          <p aria-live="polite">{t("Demo shipping")} · {shipping === null ? "—" : shipping === 0 ? t("Free shipping") : price(shipping / 100)}</p>
-          <p><strong>{t("Total")} · {shipping === null ? "—" : price((subtotal + shipping) / 100)}</strong></p>
-          <button className="btn" disabled={pending || shipping === null}>
+          <dl className="checkout-totals" aria-live="polite">
+            <div><dt>{t("Subtotal")}</dt><dd>{price(subtotal / 100)}</dd></div>
+            <div><dt>{t("Demo shipping")}</dt>
+              <dd>{shipping === null ? "—" : shipping === 0 ? t("Free shipping") : price(shipping / 100)}</dd>
+            </div>
+            <div className="checkout-totals__final"><dt>{t("Total")}</dt><dd>{shipping === null ? "—" : price((subtotal + shipping) / 100)}</dd></div>
+          </dl>
+          {state.message && <p className="checkout-error" role="alert">{t(state.message)}</p>}
+          <button className="btn btn--green" disabled={pending || shipping === null}>
             {pending && <span className="button-progress" aria-hidden="true" />}
             {t(pending ? "Processing demo order" : "Place demo order")}
           </button>
           {pending && <span className="sr-only" role="status">{t("Processing demo order")}</span>}
           <Link className="account-link" href={href("/policies/terms")}>{t("Demo terms and payments")}</Link>
-          {state.message && <p role="status">{t(state.message)}</p>}
-        </div>
+        </section>
       </form>
     </>
   );

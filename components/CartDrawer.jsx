@@ -49,7 +49,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
   }, [open, count]);
 
   return (
-    <div className={`drawer ${open ? "open" : ""}`} inert={!open}>
+    <div className={`drawer ${open ? "open" : ""}`} inert={!open} aria-hidden={!open}>
       <div className="drawer__scrim" onClick={onClose}></div>
       <aside ref={panel} className="drawer__panel" role="dialog" aria-modal={open || undefined} aria-label={t("Cart")}>
         <div className="drawer__head">
@@ -118,7 +118,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
                 <span className="label">{t("Subtotal")}</span>
                 <span className="val">{price(subtotal / 100)}</span>
               </div>
-              <Link className="btn btn--green btn--block btn--lg" href={href("/checkout")} onClick={onClose}>{t("Checkout")}</Link>
+              <Link className="btn btn--green btn--block btn--lg" href={href("/checkout")} onNavigate={onClose}>{t("Checkout")}</Link>
               <div className="drawer__help">
                 <Link href={href("/policies/delivery")} onClick={onClose}>{t("Shipping information")}</Link>
                 <Link href={href("/policies/returns")} onClick={onClose}>{t("Returns within 30 days")}</Link>
