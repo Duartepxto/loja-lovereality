@@ -1,4 +1,22 @@
+import colorPhotos from "./autumn-color-photos.json";
+
 export const autumnHero = "/autumn/ultima-volta/outono-26.webp";
+
+const generatedColors = colorPhotos as Record<string, string[]>;
+const photoLabels = [
+  { pt: "Pousado no estúdio", en: "Studio flat lay", es: "Sobre el suelo del estudio" },
+  { pt: "Pormenor", en: "Close-up", es: "Detalle" },
+  { pt: "Em modelo, de frente", en: "On model, front view", es: "En modelo, de frente" },
+  { pt: "Em modelo, vista de três quartos", en: "On model, three-quarter view", es: "En modelo, vista de tres cuartos" },
+];
+
+export function autumnColorImages(slug: string, color: string) {
+  if (!generatedColors[slug]?.includes(color)) return [];
+  return photoLabels.map((alt, index) => ({
+    url: `/autumn/ultima-volta/produtos/${slug}/${color}-${index + 1}.webp`,
+    alt,
+  }));
+}
 
 const usageAlt = {
   "base-boxers": { pt: "Pormenor da cintura e das costuras dos boxers", en: "Detail of the boxer briefs' waistband and stitching", es: "Detalle de la cintura y las costuras de los bóxers" },

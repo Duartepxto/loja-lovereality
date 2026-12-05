@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createDatabase } from "./database";
 import { collection, demoProducts } from "./catalog-fixtures";
-import { autumnProductImages } from "./autumn-media";
+import { autumnColorImages, autumnProductImages } from "./autumn-media";
 import { trouserCategories } from "./catalog-groups";
 
 type ProductRow = {
@@ -55,6 +55,18 @@ function toStoreProduct(row: ProductRow, locale: string) {
   const images = row.images.filter(({ url }) => safeImage(url)).map(({ url, alt }) => ({
     url, alt: localizedName(alt, locale, translation?.name ?? row.slug),
   }));
+  const demoImages = new Set(autumnProductImages(row.slug).map(image => image.url));
+  demoImages.add(`/autumn/${row.slug}.webp`);
+  const usesDemoGallery = row.collections.some(({ slug }) => slug === collection.slug)
+    && images.every(image => demoImages.has(image.url));
+  const colorImages = usesDemoGallery ? Object.fromEntries(colors.flatMap(({ code, label }) => {
+    const gallery = autumnColorImages(row.slug, code);
+    if (!gallery.length) return [];
+    return [[code, gallery.map(image => ({
+      url: image.url,
+      alt: [translation?.name ?? row.slug, label, localizedName(image.alt, locale, "")].join(" · "),
+    }))]];
+  })) : {};
   return {
     id: row.slug,
     name: translation?.name ?? row.slug,
@@ -66,7 +78,9 @@ function toStoreProduct(row: ProductRow, locale: string) {
     featured: row.featured,
     variants,
     colors,
-    images,
+    images: colorImages[colors[0]?.code] ?? images,
+    colorImages,
+    newArrival: row.collections.some(({ slug }) => slug === collection.slug),
   };
 }
 

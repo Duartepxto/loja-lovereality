@@ -190,13 +190,13 @@ export function useCheckoutCart() {
   return { items, cartReady };
 }
 
-export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
+export function StorefrontView({ view, title, products, product, initialColor, collections, filterable, search, emptyMessage, intro }) {
   const { favs, toggleFav, addToCart, catalogProducts } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
   if (view === "home") return <Home products={products} collections={collections} />;
   if (view === "collections") return <CollectionsPage collections={collections} />;
-  if (view === "product") return <Product key={product.id} p={product} catalogProducts={catalogProducts} {...productActions} />;
+  if (view === "product") return <Product key={product.id + ":" + (initialColor ?? "")} p={product} initialColor={initialColor} catalogProducts={catalogProducts} {...productActions} />;
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }

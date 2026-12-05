@@ -10,10 +10,11 @@ export async function generateMetadata({ params }) {
   return product ? { title: product.name, description: product.blurb } : {};
 }
 
-export default async function ProductPage({ params }) {
-  const { locale, slug } = await params;
+export default async function ProductPage({ params, searchParams }) {
+  const [{ locale, slug }, { color }] = await Promise.all([params, searchParams]);
   const product = await getStoreProduct(locale, slug);
   if (!product) notFound();
 
-  return <StorefrontView view="product" product={product} />;
+  const initialColor = product.colors.find(option => option.code === color)?.code;
+  return <StorefrontView view="product" product={product} initialColor={initialColor} />;
 }

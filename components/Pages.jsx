@@ -10,44 +10,78 @@ import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { mainlandFreeShippingCents } from "@/lib/delivery";
 import { trouserCategories } from "@/lib/catalog-groups";
+import { catalogEntries, productPath, productPhotos } from "@/lib/product-colors.mjs";
 
 import { autumnHero } from "@/lib/autumn-media";
 import { autumnCollection, autumnLooks } from "@/lib/autumn-campaign";
 
-function ProductGrid({ products, favs, onFav }) {
+function ProductGrid({ products, entries = products.map(product => ({ product })), favs, onFav }) {
   return (
     <div className="grid-products">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} isFav={favs.has(product.id)} onFav={onFav} />
+      {entries.map(({ product, color }) => (
+        <ProductCard key={product.id + ":" + (color ?? "")} product={product} color={color} isFav={favs.has(product.id)} onFav={onFav} />
       ))}
     </div>
   );
 }
 
-function ProductRecommendations({ products, favs, onFav }) {
+const recentProductsKey = "lr:recent-products";
+
+function ProductRecommendations({ products, catalog, currentProductId, color, favs, onFav }) {
   const { locale } = useLanguage();
   const rail = useRef(null);
   const { handlers, preventDragClick, stopMomentum } = useRailDrag(rail);
-  const title = { pt: "Produtos recomendados", en: "Recommended products", es: "Productos recomendados" }[locale];
+  const [active, setActive] = useState("similar");
+  const [history, setHistory] = useState([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(recentProductsKey) ?? "[]");
+      const previous = Array.isArray(saved) ? saved.filter(entry =>
+        typeof entry?.id === "string" && entry.id !== currentProductId).slice(0, 8) : [];
+      setHistory(previous);
+      localStorage.setItem(recentProductsKey, JSON.stringify([{ id: currentProductId, color }, ...previous]));
+    } catch {
+      // The product page still works when storage is blocked.
+    }
+  }, [currentProductId, color]);
+  const copy = {
+    pt: ["Artigos semelhantes", "Vistos recentemente", "Os produtos que abrires aparecem aqui."],
+    en: ["Similar items", "Recently viewed", "Products you open will appear here."],
+    es: ["Artículos similares", "Vistos recientemente", "Aquí aparecerán los productos que abras."],
+  }[locale];
+  const entries = active === "similar" ? products.map(product => ({ product })) : history.flatMap(entry => {
+    const product = catalog.find(item => item.id === entry.id);
+    if (!product) return [];
+    return [{ product, color: product.colors.find(option => option.code === entry.color)?.code }];
+  });
+  function choose(section) {
+    if (active === section) return;
+    stopMomentum();
+    rail.current?.scrollTo({ left: 0, behavior: "instant" });
+    setActive(section);
+  }
   return (
-    <section className="product-recommendations" aria-labelledby="product-recommendations-title">
+    <section className="product-recommendations" aria-label={copy[0] + " · " + copy[1]}>
       <div className="product-recommendations__heading">
-        <h2 id="product-recommendations-title">{title}</h2>
-        <RailControls rail={rail} stopMomentum={stopMomentum} />
+        <div className="recommendation-switch">
+          <button type="button" aria-pressed={active === "similar"} onClick={() => choose("similar")}>{copy[0]}</button>
+          <button type="button" aria-pressed={active === "recent"} onClick={() => choose("recent")}>{copy[1]}</button>
+        </div>
+        {entries.length > 2 && <RailControls rail={rail} stopMomentum={stopMomentum} />}
       </div>
-      <div className="product-recommendations__rail" ref={rail} {...handlers}
+      {entries.length ? <div className="product-recommendations__rail" ref={rail} {...handlers}
         onClickCapture={preventDragClick} onDragStart={event => event.preventDefault()}>
-        {products.map(product => (
-          <ProductCard key={product.id} product={product} isFav={favs.has(product.id)} onFav={onFav} />
+        {entries.map(({ product, color }) => (
+          <ProductCard key={active + ":" + product.id} product={product} color={color} isFav={favs.has(product.id)} onFav={onFav} />
         ))}
-      </div>
+      </div> : active === "recent" && <p className="recommendations-empty">{copy[2]}</p>}
     </section>
   );
 }
 
 const campaignFeatures = [
-  { category: "knitwear", label: { pt: "Malhas", en: "Knitwear", es: "Punto" }, image: "/autumn/ultima-volta/campanha-look-lince-v3.webp" },
-  { category: "trousers", label: { pt: "Calças", en: "Trousers", es: "Pantalones" }, image: "/autumn/ultima-volta/risco-trousers-uso.webp" },
+  { category: "knitwear", label: { pt: "Malhas", en: "Knitwear", es: "Punto" }, image: "/autumn/ultima-volta/campanha-malhas.webp" },
+  { category: "trousers", label: { pt: "Calças", en: "Trousers", es: "Pantalones" }, image: "/autumn/ultima-volta/campanha-calcas.webp" },
 ];
 
 const studioProductIds = ["limiar-bomber", "serra-knit", "lastro-jeans", "abrigo-hoodie"];
@@ -72,11 +106,15 @@ export function Home({ products, collections }) {
       </section>
       {studioProducts.length > 0 && (
         <section className="home-arrivals" aria-label={t("Shop")}>
-          {studioProducts.map(product => (
-            <Link key={product.id} href={href("/products/" + product.id)} aria-label={product.name}>
-              <img src={`/autumn/ultima-volta/estudio-${product.id}.webp`} alt="" loading="lazy" />
-            </Link>
-          ))}
+          {studioProducts.map(product => {
+            const photo = product.colorImages?.[product.colors[0]?.code]?.[0];
+            return (
+              <Link key={product.id} href={href(productPath(product.id))} aria-label={product.name}>
+                <img className={photo ? "home-arrivals__photo" : undefined}
+                  src={photo?.url ?? `/autumn/ultima-volta/estudio-${product.id}.webp`} alt="" loading="lazy" />
+              </Link>
+            );
+          })}
         </section>
       )}
       {collection && (
@@ -153,12 +191,10 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
   const sizes = letterSizes.filter(size => products.some(product =>
     product.variants.some(variant => variant.size === size && variant.stock > 0),
   ));
-  const list = products.filter(product =>
-    (!category || groupOf(product) === category) &&
-    (!size || product.variants.some(variant => variant.size === "ONE" || (variant.size === size && variant.stock > 0))),
-  );
+  const list = products.filter(product => !category || groupOf(product) === category);
   if (sort === "Price: low to high") list.sort((a, b) => a.priceCents - b.priceCents);
   if (sort === "Price: high to low") list.sort((a, b) => b.priceCents - a.priceCents);
+  const entries = catalogEntries(list, size);
 
   return (
     <main className="plp">
@@ -167,7 +203,7 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
         {search?.query && <p className="catalog-query">{t("Search")}: <strong>{search.query}</strong></p>}
         {products.length > 0 && (
           <div className="plp__filters">
-            <span className="result-count" aria-live="polite">{labels.pieces} ({list.length})</span>
+            <span className="result-count" aria-live="polite">{labels.pieces} ({entries.length})</span>
             <details>
               <summary className="filter-toggle">{labels.filters}{activeFilters > 0 && (" (" + activeFilters + ")")}<span className="disclosure-mark" aria-hidden="true" /></summary>
               <div className="filter-options">
@@ -183,8 +219,8 @@ export function Collection({ title, products, emptyMessage = "No pieces here yet
             </details>
           </div>
         )}
-        <ProductGrid products={list} favs={favs} onFav={onFav} />
-        {list.length === 0 && <p className="plp__empty">{t(emptyMessage)}</p>}
+        <ProductGrid entries={entries} favs={favs} onFav={onFav} />
+        {entries.length === 0 && <p className="plp__empty">{t(emptyMessage)}</p>}
       </div>
     </main>
   );
@@ -208,9 +244,10 @@ function ProductDisclosure({ label, children }) {
   </details>;
 }
 
-export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
+export function Product({ p, initialColor, catalogProducts, favs, onFav, onAdd }) {
   const { href, locale, price, t } = useLanguage();
-  const [color, setColor] = useState(p.colors[0]?.code);
+  const [color, setColor] = useState(initialColor ?? p.colors[0]?.code);
+  const [previewColor, setPreviewColor] = useState(null);
   const [size, setSize] = useState(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const photoFrames = useRef([]);
@@ -276,7 +313,7 @@ export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
     .map(({ product }) => product);
   const galleryLabel = { pt: "Fotografias do produto", en: "Product photos", es: "Fotos del producto" };
 
-  const gallery = p.images;
+  const gallery = productPhotos(p, previewColor ?? color);
   const photoCount = gallery.length;
   useEffect(() => {
     if (photoCount < 2) return;
@@ -337,7 +374,7 @@ export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
           <div className="product-gallery" role="region" aria-label={galleryLabel[locale]}>
             {gallery.length > 1 && <div className="product-gallery__thumbs">
               {gallery.map((image, index) => (
-                <button key={image.url + index} type="button" onClick={() => showPhoto(index)}
+                <button key={index} type="button" onClick={() => showPhoto(index)}
                   aria-current={index === activePhoto ? "true" : undefined}
                   aria-label={t("Photo {current} of {total}").replace("{current}", index + 1).replace("{total}", photoCount) + (image.alt ? " · " + image.alt : "")}>
                   <img src={image.url} alt="" loading="lazy" />
@@ -346,7 +383,7 @@ export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
             </div>}
             <div className="product-gallery__frames" ref={frameList}>
               {gallery.length ? gallery.map((image, index) => (
-                <figure key={image.url + index} ref={element => { photoFrames.current[index] = element; }}>
+                <figure key={index} ref={element => { photoFrames.current[index] = element; }}>
                   <img className="product-photo" src={image.url} alt={image.alt} loading={index < 2 ? "eager" : "lazy"}
                     decoding={index === 0 ? undefined : "async"} fetchPriority={index === 0 ? "high" : undefined} />
                 </figure>
@@ -365,20 +402,29 @@ export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
             <div className="pdp__price">{price(p.priceCents / 100)}</div>
             {p.colors.length > 0 && (
               <>
-                <div className="pdp__block-label">{t("Colour")}</div>
-                <div className="pdp__swatches" role="group" aria-label={t("Colour")}>
+                {p.colors.length > 1 && <>
+                <div className="pdp__block-label">{t("Colour")} · {p.colors.find(option => option.code === (previewColor ?? color))?.label}</div>
+                <div className="pdp__swatches" role="group" aria-label={t("Colour")}
+                  onPointerLeave={() => setPreviewColor(null)}>
                   {p.colors.map(({ code, hex, label }) => (
                     <button
                       key={code}
                       className={"pdp__swatch" + (color === code ? " is-active" : "")}
                       style={{ backgroundColor: hex }}
-                      onClick={() => { setColor(code); setSize(null); }}
+                      type="button"
+                      onPointerEnter={event => { if (event.pointerType === "mouse") setPreviewColor(code); }}
+                      onClick={() => {
+                        if (code !== color) setSize(null);
+                        setColor(code);
+                        setPreviewColor(null);
+                        window.history.replaceState(null, "", href(productPath(p.id, code)));
+                      }}
                       aria-label={label}
                       aria-pressed={color === code}
                       title={label}
                     />
                   ))}
-                </div>
+                </div></>}
                 <div className="pdp__block-label">{t("Size")}</div>
                 <div className="pdp__sizes" ref={sizePicker} role="group" aria-label={t("Size")}>
                   {sizes.map((variant) => (
@@ -456,7 +502,7 @@ export function Product({ p, catalogProducts, favs, onFav, onAdd }) {
           </button>
         </div>
       )}
-      {recommendations.length > 0 && <ProductRecommendations products={recommendations} favs={favs} onFav={onFav} />}
+      <ProductRecommendations products={recommendations} catalog={catalogProducts} currentProductId={p.id} color={color} favs={favs} onFav={onFav} />
     </main>
   );
 }
