@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createDatabase } from "./database";
 import { collection, demoProducts } from "./catalog-fixtures";
 import { autumnProductImages } from "./autumn-media";
+import { trouserCategories } from "./catalog-groups";
 
 type ProductRow = {
   slug: string;
@@ -111,6 +112,11 @@ export async function getCatalogSection(locale: string, slug: string) {
   if (category) return {
     title: category.name,
     products: products.filter((product) => product.categorySlug === slug),
+    filterable: false,
+  };
+  if (slug === "trousers") return {
+    title: "Trousers",
+    products: products.filter(product => trouserCategories.includes(product.categorySlug)),
     filterable: false,
   };
   if (slug === "new-arrivals") return { title: "New Arrivals", products: [...products].reverse() };

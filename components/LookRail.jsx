@@ -91,26 +91,40 @@ export function useRailDrag(rail) {
     },
     stopMomentum,
     preventDragClick(event) {
-      if (event.detail && dragged.current) event.preventDefault();
+      if (event.detail && dragged.current) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
     },
   };
 }
 
-export function LookRail() {
-  const { locale, href } = useLanguage();
+export function RailControls({ rail, stopMomentum }) {
+  const { locale } = useLanguage();
   const [previous, next] = labels[locale];
-  const rail = useRef(null);
-  const { handlers, preventDragClick, stopMomentum } = useRailDrag(rail);
   function step(direction) {
+    const viewport = rail.current;
+    const card = viewport?.firstElementChild;
+    if (!card) return;
     stopMomentum();
-    rail.current.scrollBy({ left: direction * (rail.current.firstElementChild.offsetWidth + parseFloat(getComputedStyle(rail.current).columnGap)),
+    const gap = parseFloat(getComputedStyle(viewport).columnGap) || 0;
+    viewport.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
+  return <div className="rail-controls">
+    <button type="button" onClick={() => step(-1)} aria-label={previous}>←</button>
+    <button type="button" onClick={() => step(1)} aria-label={next}>→</button>
+  </div>;
+}
+
+export function LookRail() {
+  const { locale, href } = useLanguage();
+  const rail = useRef(null);
+  const { handlers, preventDragClick, stopMomentum } = useRailDrag(rail);
   return <section className="look-section" aria-labelledby="home-lookbook-title">
-    <div className="look-heading"><h2 id="home-lookbook-title">Lookbook</h2><div>
-      <button onClick={() => step(-1)} aria-label={previous}>←</button>
-      <button onClick={() => step(1)} aria-label={next}>→</button>
-    </div></div>
+    <div className="look-heading"><h2 id="home-lookbook-title">Lookbook</h2>
+      <RailControls rail={rail} stopMomentum={stopMomentum} />
+    </div>
     <div className="look-strip" ref={rail}
       {...handlers}>
       {autumnLooks.map(look => (

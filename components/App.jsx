@@ -142,7 +142,7 @@ export default function App({ children, products, categories, collections, accou
     return pathname === root || pathname?.startsWith(root + "/");
   });
   return (
-    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, cartReady: Boolean(customerShop) || cartLoaded, categoryProducts }}>
+    <StorefrontContext.Provider value={{ favs, toggleFav, addToCart, items, cartReady: Boolean(customerShop) || cartLoaded, catalogProducts: products }}>
       <MotionConfig reducedMotion="user">
         <StoreLoadingProvider>
           {!standalone && !checkout && <><Marquee />
@@ -191,12 +191,12 @@ export function useCheckoutCart() {
 }
 
 export function StorefrontView({ view, title, products, product, collections, filterable, search, emptyMessage, intro }) {
-  const { favs, toggleFav, addToCart, categoryProducts } = useContext(StorefrontContext);
+  const { favs, toggleFav, addToCart, catalogProducts } = useContext(StorefrontContext);
   const productActions = { favs, onFav: toggleFav, onAdd: addToCart };
 
   if (view === "home") return <Home products={products} collections={collections} />;
   if (view === "collections") return <CollectionsPage collections={collections} />;
-  if (view === "product") return <Product key={product.id} p={product} categoryProducts={categoryProducts} {...productActions} />;
+  if (view === "product") return <Product key={product.id} p={product} catalogProducts={catalogProducts} {...productActions} />;
   if (view === "wishlist") {
     return <Wishlist products={products.filter((item) => favs.has(item.id))} {...productActions} />;
   }
