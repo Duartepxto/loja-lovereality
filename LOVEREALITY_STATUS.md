@@ -1,5 +1,11 @@
 # Estado do LoveReality
 
+## 7 de dezembro de 2026 — demo pública com Stripe e MySQL
+
+- A Vercel publica a branch `fundacao-tecnica`. A revisão `556f065` foi validada com MySQL 8.4 na Railway, 23 produtos de demonstração e sete migrações aplicadas. As ligações usam TLS com certificado verificado e permissões distintas para catálogo, contas, operações e edição.
+- O checkout público exige sessão iniciada. Uma compra de 129,00 € com o cartão de teste da Stripe apareceu como «Pago (simulado)» no detalhe e no histórico. O cancelamento de outro pagamento devolveu a unidade reservada ao stock. Uma conta de cliente recebeu 404 na área de gestão.
+- A configuração online inclui chaves Stripe de teste e um webhook assinado. A auditoria identifica os controlos usados, a configuração operacional e os cenários ainda por testar. [Auditoria técnica](LOVEREALITY_AUDITORIA.md)
+
 ## 3 de dezembro de 2026 — verificação da base técnica
 
 A branch local `fundacao-tecnica` foi criada a partir de `main` no commit `378f4d52b39c1e09602e32d5daf9c194c865ab27`, a revisão da auditoria. As verificações usaram Windows, Node.js `24.13.0`, npm `11.6.2`, Next.js `14.2.35` e React `18.3.1`.

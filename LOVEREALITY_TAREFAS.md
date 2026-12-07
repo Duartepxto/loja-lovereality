@@ -15,7 +15,7 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 4a. Criar o painel para pesquisar catálogo e editar preço e stock por variante. Verificar leitura na loja, validação, edições concorrentes e acesso de owner e admin.
 - [x] 4b. Criar produtos e variantes, editar traduções e imagens, gerir categorias e coleções e publicar. Acrescentar pesquisa na loja nos três idiomas.
 - [x] 5. Persistir carrinho e favoritos de cliente, importar a sessão de convidado ao entrar, gerir moradas guardadas por escolha do cliente, exportar dados e registar pedidos de eliminação.
-- [x] 6. Checkout de demonstração por conta e convidado, com simulador local, encomendas, acompanhamento e gestão de expedição.
+- [x] 6. Implementar o simulador local original, encomendas, acompanhamento e gestão de expedição. O checkout público evoluiu para Stripe em modo de teste com conta obrigatória.
 - [x] 7. Devoluções parciais e totais por artigo, acompanhamento e reembolso simulado na administração.
 - [x] 8a. Aplicar a base neutra com apontamento verde, campanha inicial de Outono 26 e fotografias para quatro peças em destaque.
 - [x] 8b. Completar as 23 galerias e ligar os looks da campanha Última Volta aos produtos.
@@ -25,14 +25,14 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 8d. Publicar 46 variantes de cor, quatro fotografias por variante e um guia de tamanhos editável na base de dados local.
 - [x] 9b. Publicar a montra de demonstração na Vercel. Verificar o acesso sem sessão, o catálogo, as variantes e o guia de tamanhos em mobile.
 
-## Próxima sessão
+## Publicação com Stripe
 
-A [demo pública](https://loja-lovereality.vercel.app/pt) está online. A revisão de 5 de dezembro de 2026 confirmou que Conta e Finalizar compra ainda indicam indisponibilidade nesse ambiente. O checkout com simulador e a gestão de encomendas já existem na versão local.
+A [demo pública](https://loja-lovereality.vercel.app/pt) oferece registo, início de sessão e checkout de teste. A [auditoria](LOVEREALITY_AUDITORIA.md) descreve a arquitetura e os testes de 7 de dezembro de 2026.
 
 1. [x] **Integrar Stripe Checkout em sandbox com conta obrigatória.** O servidor calcula preços e portes, reserva stock e valida a assinatura dos eventos. A encomenda fica paga no evento de confirmação. A expiração ou o cancelamento devolvem o stock. [Stripe Checkout](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Chaves de teste](https://docs.stripe.com/keys)
-2. [ ] **Preparar MySQL para a demo com encomendas.** Criar uma base online separada com dados fictícios, aplicar as migrações e carregar o catálogo e as medidas. Configurar as ligações na Vercel e registar o webhook no sandbox Stripe. A opção gratuita avaliada foi [Aiven para MySQL](https://aiven.io/docs/products/mysql/concepts/mysql-free-tier).
-3. [ ] **Testar uma compra completa no link partilhável.** Entrar com uma conta de teste e confirmar o total, um pagamento aprovado, uma recusa, um cancelamento e o reenvio do mesmo webhook. Rever a encomenda, o estado do stock e o acompanhamento em mobile.
-4. [ ] **Rever os pontos de entrada da demo.** Nas rotas em que as contas ou o checkout ainda estiverem desativados, mostrar uma mensagem de demonstração com uma ação útil para voltar à loja. Confirmar navegação, carrinho e estados vazios em PT, EN e ES, em desktop e mobile.
+2. [x] **Preparar MySQL para a demo com encomendas.** A base na Railway tem sete migrações, catálogo fictício e medidas. As quatro ligações da Vercel têm permissões distintas e usam TLS. O webhook está ativo em modo de teste.
+3. [x] **Testar uma compra completa no link partilhável.** Verificados o bloqueio para visitantes sem sessão, o registo, a compra com o cartão oficial de teste da Stripe, o histórico, o cancelamento e a reposição do stock. A repetição do webhook foi verificada em ambiente local.
+4. [ ] **Ampliar a cobertura do teste público.** Verificar um cartão recusado no Stripe, repetir a compra em mobile e percorrer os estados vazios em PT, EN e ES.
 
 ## Depois da demo com Stripe
 
@@ -41,8 +41,6 @@ A [demo pública](https://loja-lovereality.vercel.app/pt) está online. A revis�
 
 ## Base de dados e proteção
 
-**Estado atual.** A loja local lê o catálogo de demonstração em MySQL com uma conta só de leitura. O carrinho e os favoritos ficam na sessão do browser. As contas e sessões da aplicação usam uma ligação limitada às tabelas de autenticação. Já existem permissões de cliente, admin e owner verificadas no servidor.
+A Vercel executa a aplicação e liga-se ao MySQL 8.4 na Railway. O MySQL distingue leitura de catálogo, autenticação, gestão de catálogo e operações de compra. As sessões Better Auth determinam os papéis de cliente, admin e owner no servidor. Visitantes mantêm carrinho e favoritos na sessão do browser. Clientes autenticados guardam-nos no MySQL e podem optar por guardar moradas.
 
-**Direção técnica.** A configuração local usa MySQL 8.4, Prisma 7 e Better Auth. A montra está alojada na Vercel e usa os dados de demonstração do repositório. A base online, as credenciais Google e o serviço de email continuam em aberto. A edição direta via Prisma Studio fica reservada à manutenção local.
-
-**Demonstração atual.** As ligações de catálogo, autenticação, editor e operações usam contas MySQL com permissões distintas. O checkout valida preço e stock no servidor e usa um simulador local, sem pedir dados de cartão. O endereço privado da encomenda de convidado dá acesso ao acompanhamento e à devolução. O pedido de eliminação fica registado para análise. Retenção, alojamento e processos operacionais continuam pendentes para uso público.
+O servidor valida preço, portes e stock antes do redirecionamento para a Stripe. O checkout exige conta e aceita apenas pagamentos de teste. O pedido de eliminação é registado para análise. A edição direta via Prisma Studio fica reservada à manutenção local.

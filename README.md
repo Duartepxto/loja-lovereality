@@ -1,6 +1,8 @@
 # LoveReality
 
-Clothing storefront demo built with Next.js, React, MySQL and Prisma. Autumn 26 includes an original generated campaign image and product photos for four highlighted items. Other products use placeholders.
+Clothing storefront demo built with Next.js, React, MySQL and Prisma. Autumn 26 includes original campaign, catalogue and lookbook imagery. The public demo uses account-only Stripe Checkout in test mode.
+
+[Open the demo](https://loja-lovereality.vercel.app/pt) · [Read the architecture and verification audit in Portuguese](LOVEREALITY_AUDITORIA.md)
 
 ## Run locally
 
@@ -23,7 +25,7 @@ Development and production builds use Webpack to keep the existing PostCSS pipel
 - `/pt/products/traco-tee` opens a product directly.
 - `/pt/wishlist` shows saved items.
 
-Guest cart and favorites use browser session storage. Signed-in customers keep cart, favorites and any addresses they choose to save in MySQL. At sign-in, guest favorites are combined with account favorites and duplicate cart variants keep the larger quantity. Checkout uses the local simulator.
+Guest cart and favorites use browser session storage. Signed-in customers keep cart, favorites and any addresses they choose to save in MySQL. At sign-in, guest favorites are combined with account favorites and duplicate cart variants keep the larger quantity. Customers must sign in before checkout.
 
 Routes live in `app/[locale]/`. Interface translations are in `lib/messages/`. Catalog translations, variants, stock and images come from MySQL when configured.
 
@@ -54,6 +56,7 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 
 - Create a Stripe sandbox and configure `STRIPE_TEST_SECRET_KEY` and `STRIPE_TEST_WEBHOOK_SECRET` as server environment variables. Register the `/api/stripe/webhook` endpoint for `checkout.session.completed` and `checkout.session.expired`. Use the canonical HTTPS origin for `BETTER_AUTH_URL`. The app accepts only Stripe sandbox keys and test sessions.
 - Apply the database migrations to a separate database for the online demo and seed the fictitious catalogue. For managed MySQL, use URLs with `?ssl=true` and set `MYSQL_TLS_CA` to the provider's CA certificate when required. Keep the migration connection outside the deployed application and use separate service permissions.
+- The public demo runs on Vercel with MySQL 8.4 on Railway. The database requires TLS, and the server certificate covers the Railway TCP hostname used by the app. A new hostname requires a matching server certificate. The Railway free plan may suspend the service when its allowance is exhausted. [Railway Free plan](https://docs.railway.com/pricing/free-plan)
 - Customers sign in before checkout. The server validates the cart and delivery total and reserves stock before sending customers to Stripe. A signed sandbox event confirms payment or restores stock when the session expires. Returning from Stripe does not mark the order paid. An unfinished payment can be resumed or cancelled from the order page. Use Stripe test card details and fictitious delivery data.
 
 ## Orders, returns and account data
