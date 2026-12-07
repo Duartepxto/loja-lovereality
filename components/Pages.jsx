@@ -68,7 +68,7 @@ function ProductRecommendations({ products, catalog, currentProductId, color, fa
           <button type="button" aria-pressed={active === "similar"} onClick={() => choose("similar")}>{copy[0]}</button>
           <button type="button" aria-pressed={active === "recent"} onClick={() => choose("recent")}>{copy[1]}</button>
         </div>
-        {entries.length > 2 && <RailControls rail={rail} stopMomentum={stopMomentum} />}
+        {entries.length > 2 && <RailControls rail={rail} stopMomentum={stopMomentum} contentKey={`${active}:${entries.length}`} />}
       </div>
       {entries.length ? <div className="product-recommendations__rail" ref={rail} {...handlers}
         onClickCapture={preventDragClick} onDragStart={event => event.preventDefault()}>

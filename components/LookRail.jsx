@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { autumnLooks, autumnLookbookPath } from "@/lib/autumn-campaign";
@@ -99,9 +99,29 @@ export function useRailDrag(rail) {
   };
 }
 
-export function RailControls({ rail, stopMomentum }) {
+export function RailControls({ rail, stopMomentum, contentKey }) {
   const { locale } = useLanguage();
   const [previous, next] = labels[locale];
+  const [edges, setEdges] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const viewport = rail.current;
+    if (!viewport) return;
+    function updateEdges() {
+      const start = viewport.scrollLeft <= 1;
+      const end = viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft <= 1;
+      setEdges(current => current.start === start && current.end === end ? current : { start, end });
+    }
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(viewport);
+    viewport.addEventListener("scroll", updateEdges, { passive: true });
+    updateEdges();
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener("scroll", updateEdges);
+    };
+  }, [rail, contentKey]);
+
   function step(direction) {
     const viewport = rail.current;
     const card = viewport?.firstElementChild;
@@ -112,8 +132,8 @@ export function RailControls({ rail, stopMomentum }) {
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
   return <div className="rail-controls">
-    <button type="button" onClick={() => step(-1)} aria-label={previous}>←</button>
-    <button type="button" onClick={() => step(1)} aria-label={next}>→</button>
+    <button type="button" onClick={() => step(-1)} disabled={edges.start} aria-label={previous}>←</button>
+    <button type="button" onClick={() => step(1)} disabled={edges.end} aria-label={next}>→</button>
   </div>;
 }
 

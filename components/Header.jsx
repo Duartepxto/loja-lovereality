@@ -7,7 +7,7 @@ import { LanguageSelect } from "./LanguageSelect";
 import { Icon } from "./icons";
 import { autumnCollection, autumnCollectionBanner, autumnLookbookPath } from "@/lib/autumn-campaign";
 
-function MobileMenu({ categories, collections, campaign, onClose }) {
+function MobileMenu({ categories, collections, campaign, onClose, restoreFocus }) {
   const { href, t } = useLanguage();
   const dialog = useRef(null);
 
@@ -17,18 +17,24 @@ function MobileMenu({ categories, collections, campaign, onClose }) {
     return () => menu.close();
   }, []);
 
+  function dismiss() {
+    dialog.current.close();
+    onClose();
+    restoreFocus();
+  }
+
   return (
     <dialog ref={dialog} className="mobile-store-menu" aria-label={t("Menu")} onCancel={event => {
       event.preventDefault();
-      onClose();
+      dismiss();
     }} onClick={event => {
       if (event.target !== event.currentTarget) return;
       const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onClose();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismiss();
     }}>
       <div className="mobile-store-menu__top">
         <span className="brand">LoveReality<sup>®</sup></span>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={t("Close")}><Icon.close /></button>
+        <button type="button" className="icon-btn" onClick={dismiss} aria-label={t("Close")}><Icon.close /></button>
       </div>
       <nav className="mobile-store-menu__links" aria-label={t("Menu")}>
         <Link href={href("/catalog/new-arrivals")} onClick={onClose}>{t("New In")}</Link>
@@ -69,6 +75,7 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
   const header = useRef(null);
   const trigger = useRef(null);
   const close = () => setPanel(null);
+  const restoreFocus = () => trigger.current?.focus({ preventScroll: true });
   function hover(event, name) {
     if (event.pointerType !== "mouse") return;
     trigger.current = event.currentTarget;
@@ -78,6 +85,13 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
     trigger.current = event.currentTarget;
     setPanel(panel === name ? null : name);
   }
+  useEffect(() => {
+    const mobile = matchMedia("(max-width: 860px)");
+    const closeOnLayoutChange = () => setPanel(null);
+    mobile.addEventListener("change", closeOnLayoutChange);
+    return () => mobile.removeEventListener("change", closeOnLayoutChange);
+  }, []);
+
   useEffect(() => {
     if (!overlayOnHome) return;
     const update = () => setAtTop(window.scrollY <= 4);
@@ -130,7 +144,7 @@ export function Header({ overlayOnHome, onOpenCart, cartCount, favCount, categor
           <button className="icon-btn" aria-label={t("Cart")} onClick={() => {close(); onOpenCart();}}><Icon.bag />{cartCount > 0 && <span className="cart-count">{cartCount}</span>}</button>
         </div>
       </nav>
-      {panel === "mobile" && <MobileMenu categories={categories} collections={collections} campaign={campaign} onClose={close} />}
+      {panel === "mobile" && <MobileMenu categories={categories} collections={collections} campaign={campaign} onClose={close} restoreFocus={restoreFocus} />}
       {(panel === "shop" || panel === "new") && <nav className="shop-menu" aria-label={t("Menu")}>
         {panel === "shop" && <section><h2>{t("Category")}</h2>
           <div className="menu-categories">{categories.map(c => <Link key={c.slug} href={href("/catalog/" + c.slug)} onClick={close}>{c.name}</Link>)}</div>

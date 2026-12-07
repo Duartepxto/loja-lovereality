@@ -1572,6 +1572,11 @@ body:has(.mobile-store-menu[open], .drawer.open) { overflow: hidden; }
 .drawer__panel { height: 100dvh; }
 .drawer__head, .drawer__foot { flex: 0 0 auto; }
 .drawer__body { min-height: 0; overscroll-behavior: contain; }
+@media (max-height: 430px) {
+  .drawer__panel { overflow-y: auto; overscroll-behavior-y: contain; }
+  .drawer__body { flex: 0 0 auto; overflow: visible; }
+}
+.rail-controls button:disabled { opacity: .46; cursor: default; }
 .line-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 9px; }
 .line-item__actions .qty, .line-item__actions .line-item__remove { margin: 0; }
 .line-item__actions .line-item__remove { min-height: 30px; text-underline-offset: .18em; }
