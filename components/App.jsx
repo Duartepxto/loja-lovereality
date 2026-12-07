@@ -111,7 +111,6 @@ export default function App({ children, products, categories, collections, accou
       return [...previous, { sku, qty: 1 }];
     });
     setCartOpen(true);
-    flash(t("{product} added to cart").replace("{product}", match.product.name));
   };
 
   const changeQty = (sku, difference) => {

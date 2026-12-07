@@ -287,6 +287,8 @@ export function Product({ p, initialColor, sizeMeasurements = [], catalogProduct
   const inlinePurchase = useRef(null);
   const sizePicker = useRef(null);
   const [dockVisible, setDockVisible] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const addInFlight = useRef(false);
 
   useEffect(() => {
     const mobile = matchMedia("(max-width: 860px)");
@@ -326,6 +328,20 @@ export function Product({ p, initialColor, sizeMeasurements = [], catalogProduct
   const sizes = p.variants.filter((variant) => variant.colorCode === color);
   const selected = sizes.find((variant) => variant.size === size);
   const available = p.variants.some((variant) => variant.stock > 0);
+  const colorAvailable = sizes.some((variant) => variant.stock > 0);
+  const canAdd = selected?.stock > 0;
+  const availability = canAdd ? "In stock" : colorAvailable ? "Please select a size." : "Out of stock";
+
+  async function addSelected() {
+    if (!canAdd || addInFlight.current) return;
+    addInFlight.current = true;
+    setAdding(true);
+    try { await onAdd(selected.sku); }
+    finally {
+      addInFlight.current = false;
+      setAdding(false);
+    }
+  }
   const look = autumnLooks.find(({ products }) => products.includes(p.id));
   const lookProducts = look?.products.flatMap(id => {
     const piece = catalogProducts.find(product => product.id === id);
@@ -473,20 +489,23 @@ export function Product({ p, initialColor, sizeMeasurements = [], catalogProduct
                 </div>
               </>
             )}
-            <p className="pdp__availability" aria-live="polite">
-              {selected?.stock > 0 ? t("In stock") : available && sizes.some((variant) => variant.stock > 0)
-                ? t("Please select a size.") : t("Out of stock")}
+            <p id="product-availability" className="pdp__availability" role="status">
+              {t(availability)}
             </p>
             <div className="pdp__cta" ref={inlinePurchase}>
               <button
+                type="button"
                 className="btn btn--block btn--lg product-add"
                 onPointerEnter={setCartHoverOrigin}
-                disabled={!selected || selected.stock <= 0}
-                onClick={() => onAdd(selected.sku)}
+                aria-describedby="product-availability"
+                disabled={!canAdd || adding}
+                onClick={addSelected}
               >
-                {t("Add to Cart")} — {price(p.priceCents / 100)}
+                {adding && <span className="button-progress" aria-hidden="true" />}
+                {adding ? t("Adding to cart") : `${t("Add to Cart")} — ${price(p.priceCents / 100)}`}
               </button>
             </div>
+            <span className="sr-only" role="status">{adding ? t("Adding to cart") : ""}</span>
             <div className="pdp__delivery">
               <Link href={href("/policies/delivery")}>{t("Free shipping from {amount} in mainland Portugal").replace("{amount}", price(mainlandFreeShippingCents / 100))}</Link>
               <Link href={href("/policies/returns")}>{t("Returns within 30 days")}</Link>
@@ -521,9 +540,9 @@ export function Product({ p, initialColor, sizeMeasurements = [], catalogProduct
         <div className="mobile-purchase">
           <span>{p.name}</span>
           <button type="button" className="btn"
-            disabled={!sizes.some(variant => variant.stock > 0)}
-            onClick={() => selected?.stock > 0 ? onAdd(selected.sku) : focusSizes()}>
-            <span>{t(selected?.stock > 0 ? "Add to Cart" : "Please select a size.")}</span>
+            disabled={!colorAvailable || adding}
+            onClick={canAdd ? addSelected : focusSizes}>
+            <span>{adding ? t("Adding to cart") : t(canAdd ? "Add to Cart" : colorAvailable ? "Choose size" : "Out of stock")}</span>
             <strong>{price(p.priceCents / 100)}</strong>
           </button>
         </div>

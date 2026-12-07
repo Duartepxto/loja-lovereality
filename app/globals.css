@@ -1596,9 +1596,19 @@ body:has(.mobile-store-menu[open], .drawer.open) { overflow: hidden; }
 .card__media .card__preview { z-index: 1; }
 .card__badge { position: absolute; z-index: 2; top: 8px; left: 8px; padding: 3px 6px; background: var(--cream); color: var(--ink); font-size: .65rem; line-height: 1.2; pointer-events: none; }
 .card__media .card__fav { z-index: 3; }
-.card__swatches .swatch { display: inline-block; border-radius: 0; }
-.card__swatches .swatch[aria-current="true"] { outline: 1px solid var(--ink); outline-offset: 1px; }
-.card__swatches .swatch:focus-visible { outline: 2px solid var(--green-deep); outline-offset: 2px; }
+.card__swatches { flex-wrap: wrap; gap: 2px; }
+.card__swatches .swatch {
+  display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 0;
+}
+.card__swatches .swatch span { width: 12px; height: 12px; border: 1px solid var(--line); }
+.card__swatches .swatch[data-current="true"] span { outline: 1px solid var(--ink); outline-offset: 2px; }
+.card__swatches .swatch:focus-visible { outline: 2px solid var(--green-deep); outline-offset: -2px; }
+.shop-toast {
+  position: fixed; top: max(72px, calc(env(safe-area-inset-top) + 60px)); left: 50%; z-index: 150;
+  max-width: min(420px, calc(100vw - 24px)); width: max-content; padding: 10px 14px;
+  background: var(--ink); color: var(--cream); font-size: .9rem; line-height: 1.4;
+  box-shadow: 0 8px 24px rgb(20 20 16 / .18); pointer-events: none; overflow-wrap: anywhere;
+}
 .product-gallery__thumbs button[aria-current="true"] { border-color: var(--green-deep); }
 .product-gallery__position {
   grid-column: 2; grid-row: 1; align-self: start; justify-self: end; z-index: 1;
@@ -1609,8 +1619,12 @@ body:has(.mobile-store-menu[open], .drawer.open) { overflow: hidden; }
   .product-gallery__frames { overscroll-behavior-inline: contain; }
   .product-gallery__position { grid-column: 1; align-self: end; }
   .line-item { grid-template-columns: 57px minmax(0, 1fr) auto; gap: 8px; padding-block: 14px; }
-  .line-item__actions .qty button { width: 36px; height: 40px; }
+  .line-item__actions .qty button { width: 40px; height: 44px; }
+  .line-item__actions .line-item__remove { min-height: 44px; }
+  .card__media .card__fav, .pdp__heading .product-save { min-width: 44px; min-height: 44px; }
+  .card__swatches .swatch { width: 32px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .drawer__shipping { transition: none; }
+  .button-progress, .drawer__count, .qty__value { animation: none; }
 }

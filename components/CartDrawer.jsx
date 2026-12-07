@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Icon } from "@/components/icons";
 import { ProductImage } from "@/components/ProductImage";
 import { mainlandFreeShippingCents } from "@/lib/delivery";
+import { productPath } from "@/lib/product-colors.mjs";
 import Link from "next/link";
 
 /* ---- Cart drawer ---- */
@@ -81,11 +82,11 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
             <ul className="drawer__body">
               {items.map((it) => (
                 <li className="line-item" key={it.sku}>
-                  <div className="line-item__media">
-                    <ProductImage product={it.product} />
+                  <div className="line-item__media" aria-hidden="true">
+                    <ProductImage product={it.product} color={it.variant.colorCode} />
                   </div>
                   <div>
-                    <Link className="line-item__name" href={href("/products/" + it.product.id)} onClick={onClose}>{it.product.name}</Link>
+                    <Link className="line-item__name" href={href(productPath(it.product.id, it.variant.colorCode))} onClick={onClose}>{it.product.name}</Link>
                     <div className="line-item__meta">
                       {it.variant.size === "ONE" ? t("One size") : t("Size") + " " + it.variant.size} · {it.variant.color.label}
                     </div>
@@ -99,6 +100,7 @@ export function CartDrawer({ open, onClose, items, onQty, onRemove, onNav }) {
                         {t("Remove")}
                       </button>
                     </div>
+                    {it.qty >= it.variant.stock && <p className="line-item__meta" role="status">{t("Available stock limit reached")}</p>}
                   </div>
                   <div className="line-item__price">
                     <strong>{price(it.product.priceCents * it.qty / 100)}</strong>

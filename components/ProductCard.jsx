@@ -36,10 +36,12 @@ export function ProductCard({ product, color, isFav, onFav }) {
         {product.colors.length > 1 && <div className="card__swatches" onPointerLeave={() => setPreview(null)}>
           {product.colors.map(({ code, hex, label: option }) => (
             <Link className="swatch" key={code} href={href(productPath(product.id, code))} prefetch={false}
-              style={{ backgroundColor: hex }} aria-label={`${product.name} · ${option}`} title={option}
-              aria-current={code === shownColor ? "true" : undefined}
+              aria-label={`${product.name} · ${option}`} title={option}
+              data-current={code === baseColor}
               onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(code); }}
-              onFocus={() => setPreview(code)} onBlur={() => setPreview(null)} />
+              onFocus={() => setPreview(code)} onBlur={() => setPreview(null)}>
+              <span aria-hidden="true" style={{ backgroundColor: hex }} />
+            </Link>
           ))}
         </div>}
       </div>

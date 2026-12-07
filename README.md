@@ -6,6 +6,8 @@ LoveReality is a multilingual streetwear storefront demo. Explore the Autumn 26 
 
 [Open the demo](https://loja-lovereality.vercel.app/pt) · [Architecture and audit](LOVEREALITY_AUDITORIA.md) · [Project status](LOVEREALITY_STATUS.md)
 
+[Mobile interface review guide](docs/guia-ui-mobile.md)
+
 | Area | Stack |
 | --- | --- |
 | Storefront | Next.js, React, Tailwind and Framer Motion |
