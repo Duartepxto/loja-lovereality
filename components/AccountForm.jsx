@@ -5,8 +5,9 @@ import { authClient } from "@/lib/auth-client";
 import { minimumPasswordLength } from "@/lib/auth-rules";
 import { useLanguage } from "./LanguageProvider";
 
-export function AccountForm({ googleEnabled, googleFailed }) {
+export function AccountForm({ googleEnabled, googleFailed, checkout }) {
   const { href, t } = useLanguage();
+  const destination = href(checkout ? "/checkout" : "/account");
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(googleFailed ? "Google sign-in failed." : "");
@@ -29,7 +30,7 @@ export function AccountForm({ googleEnabled, googleFailed }) {
           : signup ? "Could not create an account. Check your details." : "Email or password is incorrect.");
         return;
       }
-      window.location.assign(href("/account"));
+      window.location.assign(destination);
     } catch {
       setError("Sign-in is temporarily unavailable.");
     } finally {
@@ -44,8 +45,8 @@ export function AccountForm({ googleEnabled, googleFailed }) {
       const page = window.location.origin + href("/account");
       const { data, error: failure } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: page,
-        errorCallbackURL: page + "?error=google",
+        callbackURL: window.location.origin + destination,
+        errorCallbackURL: page + (checkout ? "?error=google&next=checkout" : "?error=google"),
         disableRedirect: true,
       });
       if (failure || !data?.url) {

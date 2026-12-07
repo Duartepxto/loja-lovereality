@@ -249,6 +249,7 @@ enum StoreOrderStatus {
   IN_FLIGHT
   AT_HUB
   OUT_FOR_DELIVERY
+  PAYMENT_PENDING
 }
 
 model StoreOrder {
@@ -257,6 +258,8 @@ model StoreOrder {
   userId          String?          @db.VarChar(64)
   user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
   guestAccessHash String?          @db.Char(64)
+  stripeSessionId String?          @unique @db.VarChar(255)
+  saveAddressOnPayment Boolean    @default(false)
   email           String           @db.VarChar(254)
   recipient       String           @db.VarChar(160)
   addressLine     String           @db.VarChar(240)

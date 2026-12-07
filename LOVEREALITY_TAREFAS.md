@@ -22,17 +22,27 @@ Usamos esta lista para escolher a próxima tarefa, experimentar o resultado na p
 - [x] 8c. Refinar carrinho, checkout e carregamento, ilustrar as etapas registadas pela equipa e acrescentar as políticas da demonstração nos três idiomas.
 - [x] 9a. Verificar no Edge os percursos de demonstração e o isolamento de dados. Executar testes automatizados, build e recuperação da base local.
 
-## Próximas tarefas
+- [x] 8d. Publicar 46 variantes de cor, quatro fotografias por variante e um guia de tamanhos editável na base de dados local.
+- [x] 9b. Publicar a montra de demonstração na Vercel. Verificar o acesso sem sessão, o catálogo, as variantes e o guia de tamanhos em mobile.
 
-| Nº | Tarefa | Como verificar |
-|---|---|---|
-| 8d | Validar a direção visual na prévia e preparar imagens separadas por cor quando houver referências visuais aprovadas. | Conferir consistência entre imagens, variantes e campanha. |
-| 9b | Decidir alojamento, configurar email transacional, definir retenção e tratamento dos pedidos de eliminação, e fazer revisão final antes da publicação. | Validar restauro e controlo de acessos no ambiente final e comprovar o fluxo de email com contas de teste. |
+## Próxima sessão
+
+A [demo pública](https://loja-lovereality.vercel.app/pt) está online. A revisão de 5 de dezembro de 2026 confirmou que Conta e Finalizar compra ainda indicam indisponibilidade nesse ambiente. O checkout com simulador e a gestão de encomendas já existem na versão local.
+
+1. [x] **Integrar Stripe Checkout em sandbox com conta obrigatória.** O servidor calcula preços e portes, reserva stock e valida a assinatura dos eventos. A encomenda fica paga no evento de confirmação. A expiração ou o cancelamento devolvem o stock. [Stripe Checkout](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Chaves de teste](https://docs.stripe.com/keys)
+2. [ ] **Preparar MySQL para a demo com encomendas.** Criar uma base online separada com dados fictícios, aplicar as migrações e carregar o catálogo e as medidas. Configurar as ligações na Vercel e registar o webhook no sandbox Stripe. A opção gratuita avaliada foi [Aiven para MySQL](https://aiven.io/docs/products/mysql/concepts/mysql-free-tier).
+3. [ ] **Testar uma compra completa no link partilhável.** Entrar com uma conta de teste e confirmar o total, um pagamento aprovado, uma recusa, um cancelamento e o reenvio do mesmo webhook. Rever a encomenda, o estado do stock e o acompanhamento em mobile.
+4. [ ] **Rever os pontos de entrada da demo.** Nas rotas em que as contas ou o checkout ainda estiverem desativados, mostrar uma mensagem de demonstração com uma ação útil para voltar à loja. Confirmar navegação, carrinho e estados vazios em PT, EN e ES, em desktop e mobile.
+
+## Depois da demo com Stripe
+
+- [ ] Configurar email transacional para confirmação da encomenda, verificação de conta e recuperação de palavra-passe. Validar o login Google com uma conta de teste se for ativado.
+- [ ] Definir política de retenção e tratamento de pedidos de eliminação, testar restauro e preparar faturação, impostos, envios e devoluções reais antes de ativar pagamentos em produção.
 
 ## Base de dados e proteção
 
 **Estado atual.** A loja local lê o catálogo de demonstração em MySQL com uma conta só de leitura. O carrinho e os favoritos ficam na sessão do browser. As contas e sessões da aplicação usam uma ligação limitada às tabelas de autenticação. Já existem permissões de cliente, admin e owner verificadas no servidor.
 
-**Direção técnica.** A configuração local usa MySQL 8.4, Prisma 7 e Better Auth. O alojamento, as credenciais Google e o serviço de email continuam em aberto. A edição direta via Prisma Studio fica reservada à manutenção local.
+**Direção técnica.** A configuração local usa MySQL 8.4, Prisma 7 e Better Auth. A montra está alojada na Vercel e usa os dados de demonstração do repositório. A base online, as credenciais Google e o serviço de email continuam em aberto. A edição direta via Prisma Studio fica reservada à manutenção local.
 
 **Demonstração atual.** As ligações de catálogo, autenticação, editor e operações usam contas MySQL com permissões distintas. O checkout valida preço e stock no servidor e usa um simulador local, sem pedir dados de cartão. O endereço privado da encomenda de convidado dá acesso ao acompanhamento e à devolução. O pedido de eliminação fica registado para análise. Retenção, alojamento e processos operacionais continuam pendentes para uso público.

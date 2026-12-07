@@ -17,11 +17,13 @@ export async function submitDemoOrder(
   _: CheckoutResult,
   form: FormData,
 ): Promise<CheckoutResult> {
+  if (process.env.NODE_ENV === "production") return { message: "Test checkout is currently unavailable." };
   const database = getCommerceDatabase();
   if (!database || !validOrderId(attemptId) || !/^[\da-f]{64}$/.test(access)) {
     return { message: "This feature is temporarily unavailable." };
   }
   const session = await getSession();
+  if (!session) return { message: "Sign in to continue to checkout." };
   const userId = session?.user.id ?? null;
   const email = session?.user.email ?? String(form.get("email") ?? "").trim().toLowerCase();
   const address = readDeliveryAddress(form);

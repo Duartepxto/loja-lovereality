@@ -8,7 +8,7 @@ import { AddressFields } from "./AddressFields";
 import { ProductImage } from "./ProductImage";
 import { simulatorShipping } from "@/lib/delivery";
 
-export function DemoCheckout({ action, customer, addresses }) {
+export function StripeCheckout({ action, addresses }) {
   const { t, locale, href, price } = useLanguage();
   const { items, cartReady } = useCheckoutCart();
   const [selected, setSelected] = useState("");
@@ -21,14 +21,7 @@ export function DemoCheckout({ action, customer, addresses }) {
   const [state, submit, pending] = useActionState(async (previous, form) => {
     try {
       const result = await action(previous, form);
-      if (result.path) {
-        if (result.clearGuest) {
-          try { sessionStorage.removeItem("lovereality-cart-v2"); } catch {}
-        }
-        const order = new URL(result.path, window.location.origin);
-        order.searchParams.set("confirmation", "1");
-        window.location.assign(order);
-      }
+      if (result.path) window.location.assign(result.path);
       return result;
     } catch {
       return { message: "Could not save the change. Try again." };
@@ -54,14 +47,9 @@ export function DemoCheckout({ action, customer, addresses }) {
         onChange={(event) => {
           if (event.target.name === "country") setCountry(event.target.value);
         }}>
-        <input type="hidden" name="cart" value={JSON.stringify(items.map(({ sku, qty }) => ({ sku, qty })))} />
         <input type="hidden" name="quotedTotal" value={shipping === null ? "" : String(subtotal + shipping)} />
         <section className="account-form checkout-form__delivery">
           <h2>{t("Delivery details")}</h2>
-          {!customer && (
-            <p className="checkout-form__guest">{t("You are checking out as a guest.")} <Link className="account-link" href={href("/account")}>{t("Sign in")}</Link></p>
-          )}
-          {!customer && <label>{t("Email")}<input type="email" name="email" maxLength={254} required autoComplete="email" /></label>}
           {!!addresses.length && (
             <label>{t("Saved addresses")}
               <select value={selected} onChange={(event) => {
@@ -84,17 +72,10 @@ export function DemoCheckout({ action, customer, addresses }) {
               </select>
             </label>
           )}
-          {customer && !address && <label className="catalog-checkbox"><input type="checkbox" name="remember" />{t("Save this address for future orders")}</label>}
+          {!address && <label className="catalog-checkbox"><input type="checkbox" name="remember" />{t("Save this address for future orders")}</label>}
           <div className="account-form checkout-form__payment">
             <h2>{t("Payment")}</h2>
-            <p>{t("Demo payment. No money will be charged.")}</p>
-            <label>{t("Payment simulation")}
-              <select name="payment">
-                <option value="PAID">{t("Approve payment")}</option>
-                <option value="PAYMENT_FAILED">{t("Decline payment")}</option>
-                <option value="CANCELLED">{t("Cancel payment")}</option>
-              </select>
-            </label>
+            <p>{t("Stripe sandbox. Use test card details only. No money will be charged.")}</p>
           </div>
         </section>
         <section className="checkout-form__summary">
@@ -102,7 +83,7 @@ export function DemoCheckout({ action, customer, addresses }) {
           <ul className="checkout-items">
             {items.map(({ product, variant, sku, qty }) => (
               <li key={sku}>
-                <span className="checkout-items__photo" aria-hidden="true"><ProductImage product={product} /></span>
+                <span className="checkout-items__photo" aria-hidden="true"><ProductImage product={product} color={variant.colorCode} /></span>
                 <div>
                   <strong>{product.name}</strong>
                   <p>{variant.size === "ONE" ? t("One size") : variant.size} · {variant.color.label} × {qty}</p>
@@ -121,9 +102,9 @@ export function DemoCheckout({ action, customer, addresses }) {
           {state.message && <p className="checkout-error" role="alert">{t(state.message)}</p>}
           <button className="btn btn--green" disabled={pending || shipping === null}>
             {pending && <span className="button-progress" aria-hidden="true" />}
-            {t(pending ? "Processing demo order" : "Place demo order")}
+            {t(pending ? "Opening Stripe test checkout" : "Continue to Stripe test checkout")}
           </button>
-          {pending && <span className="sr-only" role="status">{t("Processing demo order")}</span>}
+          {pending && <span className="sr-only" role="status">{t("Opening Stripe test checkout")}</span>}
           <Link className="account-link" href={href("/policies/terms")}>{t("Demo terms and payments")}</Link>
         </section>
       </form>

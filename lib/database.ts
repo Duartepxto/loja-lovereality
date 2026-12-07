@@ -16,7 +16,9 @@ export function createDatabase(connectionString: string) {
     cachingRsaPublicKey: process.env.MYSQL_CACHING_RSA_PUBLIC_KEY
       ? readFileSync(process.env.MYSQL_CACHING_RSA_PUBLIC_KEY, "utf8")
       : undefined,
-    ssl: url.searchParams.get("ssl") === "true" ? { rejectUnauthorized: true } : undefined,
+    ssl: url.searchParams.get("ssl") === "true"
+      ? { rejectUnauthorized: true, ca: process.env.MYSQL_TLS_CA || undefined }
+      : undefined,
   });
   return new PrismaClient({ adapter });
 }

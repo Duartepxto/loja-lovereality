@@ -4,6 +4,7 @@ export const orderLabels = {
   PAID: "Paid (simulated)",
   PAYMENT_FAILED: "Payment declined",
   CANCELLED: "Payment cancelled",
+  PAYMENT_PENDING: "Test payment pending",
   SHIPPED: "Shipped",
   PACKED: "Packed",
   IN_FLIGHT: "In flight",

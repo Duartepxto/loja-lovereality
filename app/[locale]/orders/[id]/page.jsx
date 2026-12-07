@@ -9,6 +9,7 @@ import { translate } from "@/lib/dictionaries";
 import { canRequestReturn, readAccessibleOrder } from "@/lib/orders.server";
 import { deliveryStages, orderLabels, returnLabels } from "@/lib/order-labels";
 import { requestReturn } from "./actions";
+import { manageStripeCheckout } from "../../checkout/stripe-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -40,6 +41,16 @@ export default async function OrderPage({ params, searchParams }) {
           {!order.userId && <p>{t("Save the private address of this page to track your guest order.")}</p>}
         </header>
         <OrderJourney order={order} locale={locale} t={t} />
+        {order.status === "PAYMENT_PENDING" && (
+          <section aria-label={t("Payment")}>
+            <p role="status">{t("Test payment pending")}</p>
+            <OrderProgressRefresh intervalMs={4_000} />
+            {order.userId && <>
+              <CatalogForm action={manageStripeCheckout.bind(null, locale, order.id, "resume")} submitLabel="Continue to Stripe test checkout" />
+              <CatalogForm action={manageStripeCheckout.bind(null, locale, order.id, "cancel")} submitLabel="Cancel test payment" />
+            </>}
+          </section>
+        )}
         {order.status !== "DELIVERED" && deliveryStages.includes(order.status) && <OrderProgressRefresh />}
         {(order.status === "PAYMENT_FAILED" || order.status === "CANCELLED") && <p role="status">{t(orderLabels[order.status])}</p>}
         {order.trackingCode && <dl className="order-page__tracking"><dt>{t("Demo tracking code")}</dt><dd>{order.trackingCode}</dd></dl>}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/AccountForm";
 import { SignOut } from "@/components/SignOut";
 import { getAuthServices, getSession, isGoogleEnabled } from "@/lib/auth.server";
@@ -17,7 +18,9 @@ export default async function AccountPage({ params, searchParams }) {
   const t = (message) => translate(locale, message);
   const settings = getAuthServices();
   const session = await getSession();
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
+  const afterCheckout = next === "checkout";
+  if (session && afterCheckout) redirect(localePath(locale, "/checkout"));
 
   if (session) return (
     <main className="workspace-profile">
@@ -42,7 +45,7 @@ export default async function AccountPage({ params, searchParams }) {
         </div>
         <div className="account-panel">
           {settings
-            ? <AccountForm googleEnabled={isGoogleEnabled()} googleFailed={typeof error === "string"} />
+            ? <AccountForm googleEnabled={isGoogleEnabled()} googleFailed={typeof error === "string"} checkout={afterCheckout} />
             : <><h1>{t("Account")}</h1><p>{t("Sign-in is temporarily unavailable.")}</p></>}
         </div>
       </div>

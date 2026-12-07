@@ -9,7 +9,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/demo-checkout.test.ts",
+    "test": "tsx --test tests/*.test.*",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
@@ -23,7 +23,8 @@
     "framer-motion": "^11.5.4",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stripe": "23.2.0"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
