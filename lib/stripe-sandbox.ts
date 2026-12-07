@@ -7,7 +7,7 @@ export function stripeCheckoutUrl(url: string | null) {
   try {
     const parsed = new URL(url);
     return parsed.origin === "https://checkout.stripe.com" && !parsed.username && !parsed.password
-      && parsed.pathname.startsWith("/c/pay/cs_test_") ? parsed.href : null;
+      && /^\/[cg]\/pay\/cs_test_[A-Za-z0-9_]+$/.test(parsed.pathname) ? parsed.href : null;
   } catch {
     return null;
   }

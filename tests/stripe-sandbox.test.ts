@@ -12,10 +12,13 @@ test("Stripe setup permits only server-side sandbox keys", () => {
 });
 
 test("checkout redirects are kept on Stripe sandbox", () => {
-  const allowed = "https://checkout.stripe.com/c/pay/cs_test_example";
-  assert.equal(stripeCheckoutUrl(allowed), allowed);
+  for (const route of ["c", "g"]) {
+    const allowed = `https://checkout.stripe.com/${route}/pay/cs_test_example#checkout`;
+    assert.equal(stripeCheckoutUrl(allowed), allowed);
+  }
   for (const url of [null, "invalid", "https://stripe.com/c/pay/cs_test_x",
-    "https://checkout.stripe.com/c/pay/cs_live_x", "https://checkout.stripe.com@evil.example/c/pay/cs_test_x"]) {
+    "https://checkout.stripe.com/c/pay/cs_live_x", "https://checkout.stripe.com/g/pay/cs_live_x",
+    "https://checkout.stripe.com/g/pay/cs_test_example/extra", "https://checkout.stripe.com@evil.example/c/pay/cs_test_x"]) {
     assert.equal(stripeCheckoutUrl(url), null);
   }
 });
