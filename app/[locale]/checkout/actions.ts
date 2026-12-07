@@ -7,6 +7,7 @@ import { digestGuestAccess, matchesGuestAccess, validOrderId } from "@/lib/order
 import { localePath } from "@/lib/locales.mjs";
 import { Prisma } from "@/generated/prisma/client";
 import { parseDemoCart } from "@/lib/demo-cart";
+import { isMailEnabled, scheduleMail } from "@/lib/mail.server";
 
 type CheckoutResult = { message: string; path?: string; clearGuest?: boolean };
 
@@ -50,9 +51,9 @@ export async function submitDemoOrder(
   }
 
   try {
-    const order = await serializeCommerce(database, async (transaction) => {
+    const outcome = await serializeCommerce(database, async (transaction) => {
       const previous = await transaction.storeOrder.findUnique({ where: { attemptId } });
-      if (previous) return previous;
+      if (previous) return { order: previous, created: false };
       const requested = userId ? new Map((await transaction.customerCartLine.findMany({
         where: { userId, variant: { active: true, stock: { gt: 0 }, product: { status: "PUBLISHED" } } },
         select: { quantity: true, variant: { select: { sku: true } } },
@@ -93,7 +94,7 @@ export async function submitDemoOrder(
         }
       }
 
-      return transaction.storeOrder.create({
+      const order = await transaction.storeOrder.create({
         data: {
           attemptId, userId, guestAccessHash: userId ? null : digestGuestAccess(access), email, status,
           recipient: address.recipient, addressLine: address.line, postalCode: address.postalCode,
@@ -101,8 +102,19 @@ export async function submitDemoOrder(
           totalCents: subtotalCents + shipping, items: { create: items },
         },
       });
+      return { order, created: true };
     });
-    return result(order);
+    const confirmation = result(outcome.order);
+    if (outcome.created && status === "PAID" && confirmation.path && process.env.BETTER_AUTH_URL && isMailEnabled()) {
+      const titles: Record<string, string> = {
+        pt: "Encomenda de demonstração recebida",
+        en: "Demo order received",
+        es: "Pedido de demostración recibido",
+      };
+      const title = titles[locale] ?? titles.pt;
+      scheduleMail(email, "LoveReality · " + title, title + "\n\n" + new URL(confirmation.path, process.env.BETTER_AUTH_URL));
+    }
+    return confirmation;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const previous = await database.storeOrder.findUnique({ where: { attemptId } });

@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { minimumPasswordLength } from "@/lib/auth-rules";
 import { useLanguage } from "./LanguageProvider";
 
-export function AccountForm({ googleEnabled, googleFailed, checkout }) {
+export function AccountForm({ googleEnabled, googleFailed, checkout, emailEnabled }) {
   const { href, t } = useLanguage();
   const destination = href(checkout ? "/checkout" : "/account");
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(googleFailed ? "Google sign-in failed." : "");
+  const [notice, setNotice] = useState("");
 
   async function submit(event) {
     event.preventDefault();
@@ -18,16 +20,22 @@ export function AccountForm({ googleEnabled, googleFailed, checkout }) {
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
     setError("");
+    setNotice("");
     setBusy(true);
 
     try {
       const { error: failure } = signup
-        ? await authClient.signUp.email({ name: String(form.get("name")).trim(), email, password })
-        : await authClient.signIn.email({ email, password, rememberMe: false });
+        ? await authClient.signUp.email({ name: String(form.get("name")).trim(), email, password, callbackURL: destination })
+        : await authClient.signIn.email({ email, password, rememberMe: false, callbackURL: destination });
       if (failure) {
-        setError(failure.status === 429
+        if (failure.code === "EMAIL_NOT_VERIFIED") setNotice("Check your inbox to verify your email.");
+        else setError(failure.status === 429
           ? "Too many attempts. Try again in a moment."
           : signup ? "Could not create an account. Check your details." : "Email or password is incorrect.");
+        return;
+      }
+      if (signup && emailEnabled) {
+        setNotice("Check your inbox to verify your email.");
         return;
       }
       window.location.assign(destination);
@@ -64,6 +72,7 @@ export function AccountForm({ googleEnabled, googleFailed, checkout }) {
   function switchMode(nextSignup) {
     setSignup(nextSignup);
     setError("");
+    setNotice("");
   }
 
   return (
@@ -94,6 +103,7 @@ export function AccountForm({ googleEnabled, googleFailed, checkout }) {
         </label>
         {signup && <p id="password-requirement">{t("Use at least 12 characters.")}</p>}
         {error && <p role="alert">{t(error)}</p>}
+        {notice && <p role="status">{t(notice)}</p>}
         <button className="btn btn--block" disabled={busy}>{t(signup ? "Create account" : "Sign in")}</button>
       </form>
       {googleEnabled && (
@@ -101,6 +111,7 @@ export function AccountForm({ googleEnabled, googleFailed, checkout }) {
           {t("Continue with Google")}
         </button>
       )}
+      {!signup && emailEnabled && <Link className="account-link" href={href("/account/reset")}>{t("Forgot your password?")}</Link>}
       <button className="account-access__switch" type="button" disabled={busy} onClick={() => switchMode(!signup)}>
         {t(signup ? "Sign in" : "Create account")}
       </button>

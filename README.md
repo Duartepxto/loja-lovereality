@@ -1,8 +1,16 @@
 # LoveReality
 
-Clothing storefront demo built with Next.js, React, MySQL and Prisma. Autumn 26 includes original campaign, catalogue and lookbook imagery. The public demo uses account-only Stripe Checkout in test mode.
+![LoveReality Autumn 26 campaign](public/autumn/ultima-volta/campanha-colecao-v2.webp)
 
-[Open the demo](https://loja-lovereality.vercel.app/pt) · [Read the architecture and verification audit in Portuguese](LOVEREALITY_AUDITORIA.md)
+LoveReality is a multilingual streetwear storefront demo. Explore the Autumn 26 catalogue and lookbook, create an account, and use Stripe Checkout in test mode.
+
+[Open the demo](https://loja-lovereality.vercel.app/pt) · [Architecture and audit](LOVEREALITY_AUDITORIA.md) · [Project status](LOVEREALITY_STATUS.md)
+
+| Area | Stack |
+| --- | --- |
+| Storefront | Next.js, React, Tailwind and Framer Motion |
+| Data and accounts | MySQL, Prisma and Better Auth |
+| Checkout and hosting | Stripe test mode, Vercel and Railway |
 
 ## Run locally
 
@@ -42,7 +50,7 @@ The demo has 23 product types, 69 localized product descriptions and 188 variant
 
 - Apply the database migrations. Provide a separate MySQL service account with `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the five `auth_*` tables. Configure `AUTH_DATABASE_URL`, `BETTER_AUTH_URL` (the exact browser origin), and a random `BETTER_AUTH_SECRET` with at least 32 characters in `.env.local`.
 - If local MySQL uses `caching_sha2_password` without TLS, set `MYSQL_CACHING_RSA_PUBLIC_KEY` to the server's `public_key.pem` path in both local environment files so a fresh connection works after MySQL restarts. Use verified TLS for remote database connections.
-- Use the **Account** icon to sign up or sign in. Email and password sign-up creates a customer. The local demo supports password sign-in without a transactional email service. Email verification and password reset by email still need that service.
+- Use the **Account** icon to sign up or sign in. Email and password sign-up creates a customer. An optional SMTP service enables email verification and password reset. Set `SMTP_URL` and `SMTP_FROM` using the server-side settings in `.env.example`. The public demo currently signs customers in without SMTP.
 - On Windows, run `pwsh -File scripts/criar-owner.ps1` from the project directory to create the first owner with a concealed password prompt. Use an email address not registered in the shop. The script uses the local database maintenance credentials and rejects a second owner. The owner can grant admin access to an existing account with a verified email and revoke admin access from the team page.
 - Optional Google sign-in requires a Google web OAuth client. Register `http://127.0.0.1:43192/api/auth/callback/google` for the local preview. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart the app. Use a separate HTTPS origin and matching callback for a future public environment. Sign in with the method used to create the account. Accounts with matching addresses are not linked automatically. [Google setup for Better Auth](https://better-auth.com/docs/authentication/google)
 

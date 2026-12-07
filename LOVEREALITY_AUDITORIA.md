@@ -14,7 +14,7 @@ A LoveReality é uma loja de roupa de demonstração em português, inglês e es
 | **MySQL 8.4 e Prisma 7** | MySQL preserva as relações entre produtos, variantes, clientes e encomendas. As transações permitem reservar e devolver stock de forma consistente. Prisma descreve o esquema, versiona as alterações com migrações e expõe consultas tipadas ao servidor. |
 | **Better Auth** | Trata o registo, a palavra-passe e as sessões. O projeto define os papéis e as regras de acesso. O código de integração com Google está preparado e depende de credenciais próprias para ficar disponível. |
 | **Stripe Checkout** | Aloja o formulário do cartão e emite eventos assinados. A LoveReality envia o total validado e guarda o identificador da sessão de teste. Os dados do cartão ficam no formulário da Stripe. |
-| **GitHub, Vercel e Railway** | GitHub guarda o código, as migrações e os testes. A Vercel executa a aplicação publicada a partir da branch `fundacao-tecnica`. A Railway aloja o MySQL em separado, pelo que uma nova publicação do site usa os mesmos dados. |
+| **GitHub, Vercel e Railway** | GitHub guarda o código, as migrações e os testes. A branch `main` contém o projeto e a Vercel executa a aplicação publicada. A Railway aloja o MySQL em separado, pelo que uma nova publicação do site usa os mesmos dados. |
 
 ## Onde procurar no código
 
@@ -63,6 +63,6 @@ O teste público manteve uma conta fictícia e duas encomendas, uma paga em test
 
 ## Estado da demo e evolução comercial
 
-O primeiro owner da base online, o Google OAuth e o email transacional ficam por configurar nesse ambiente. As alterações locais em curso para recuperação de palavra-passe e imagens continuam na cópia de trabalho. O [estado do projeto](LOVEREALITY_STATUS.md) conserva o histórico e a [lista de tarefas](LOVEREALITY_TAREFAS.md) reúne as verificações ainda pendentes.
+O primeiro owner da base online, o Google OAuth e o email transacional ficam por configurar nesse ambiente. A configuração opcional de email para verificação e recuperação de palavra-passe está no repositório. O [estado do projeto](LOVEREALITY_STATUS.md) conserva o histórico e a [lista de tarefas](LOVEREALITY_TAREFAS.md) reúne as verificações ainda pendentes.
 
 Uma abertura comercial teria de definir um ambiente e uma base de produção, faturação, impostos, transportadoras, devoluções, privacidade, retenção e recuperação de dados. A demonstração atual mantém a Stripe em modo de teste.

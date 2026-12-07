@@ -1,5 +1,10 @@
 # Estado do LoveReality
 
+## 7 de dezembro de 2026 — integração em `main` e checkout
+
+- O checkout agrupa contacto, entrega e pagamento numa página. Em desktop, o resumo ocupa a coluna lateral. Em mobile, o resumo aparece antes do botão de pagamento. O nome da conta preenche o destinatário inicial e o cliente pode alterá-lo.
+- Integrados na branch principal a fundação técnica, as imagens de catálogo, a configuração opcional de email para contas e a documentação. O checkout público exige conta e usa o Stripe em modo de teste.
+
 ## 7 de dezembro de 2026 — demo pública com Stripe e MySQL
 
 - A Vercel publica a branch `fundacao-tecnica`. A revisão `556f065` foi validada com MySQL 8.4 na Railway, 23 produtos de demonstração e sete migrações aplicadas. As ligações usam TLS com certificado verificado e permissões distintas para catálogo, contas, operações e edição.

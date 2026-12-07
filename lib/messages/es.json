@@ -1,4 +1,13 @@
 {
+  "Check your inbox to verify your email.": "Consulta tu bandeja de entrada para verificar el correo.",
+  "Forgot your password?": "¿Has olvidado tu contraseña?",
+  "Reset password": "Restablecer contraseña",
+  "This password link has expired.": "Este enlace de recuperación ha caducado.",
+  "New password": "Nueva contraseña",
+  "Save password": "Guardar contraseña",
+  "Send reset link": "Enviar enlace de recuperación",
+  "Password updated. You can sign in now.": "Contraseña actualizada. Ya puedes iniciar sesión.",
+  "If an account exists, we sent a password reset email.": "Si existe una cuenta, hemos enviado un correo de recuperación.",
   "Shipping and returns are simulated in this demo.": "El envío y las devoluciones se simulan en esta demostración.",
   "Sign in to manage your data.": "Inicia sesión para gestionar tus datos.",
   "Addresses and data": "Direcciones y datos",

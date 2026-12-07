@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/AccountForm";
 import { SignOut } from "@/components/SignOut";
 import { getAuthServices, getSession, isGoogleEnabled } from "@/lib/auth.server";
+import { isMailEnabled } from "@/lib/mail.server";
 import { translate } from "@/lib/dictionaries";
 import { localePath } from "@/lib/locales.mjs";
 
@@ -45,7 +46,7 @@ export default async function AccountPage({ params, searchParams }) {
         </div>
         <div className="account-panel">
           {settings
-            ? <AccountForm googleEnabled={isGoogleEnabled()} googleFailed={typeof error === "string"} checkout={afterCheckout} />
+            ? <AccountForm googleEnabled={isGoogleEnabled()} googleFailed={typeof error === "string"} checkout={afterCheckout} emailEnabled={isMailEnabled()} />
             : <><h1>{t("Account")}</h1><p>{t("Sign-in is temporarily unavailable.")}</p></>}
         </div>
       </div>

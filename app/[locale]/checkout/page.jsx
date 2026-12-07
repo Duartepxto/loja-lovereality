@@ -45,7 +45,7 @@ export default async function CheckoutPage({ params }) {
             <p>{t("You have a test payment in progress.")}</p>
             <Link className="btn btn--green" href={localePath(locale, "/orders/" + pending.id)}>{t("View order")}</Link>
           </div>
-        ) : <StripeCheckout addresses={addresses}
+        ) : <StripeCheckout addresses={addresses} email={session.user.email} customerName={session.user.name}
           action={startStripeCheckout.bind(null, locale, session.user.id, randomUUID(), Date.now())} />}
       </div>
     </main>

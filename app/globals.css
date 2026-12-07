@@ -833,21 +833,32 @@ body:has(.store-loader) { overflow: hidden; }
 .checkout-header__actions a:hover, .checkout-header__actions button:hover { text-decoration: underline; text-underline-offset: .18em; }
 .checkout-header :focus-visible { outline: 2px solid var(--green-deep); outline-offset: 3px; }
 .checkout-page { max-width: 1080px; margin-inline: auto; gap: clamp(18px, 3vw, 30px); }
-.checkout-form { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(24px, 5vw, 60px); align-items: start; }
-.checkout-form__delivery, .checkout-form__summary { min-width: 0; }
-.checkout-form__delivery h2, .checkout-form__summary h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); }
-.checkout-form__guest, .checkout-form__payment p { color: var(--ink-soft); font-size: .9rem; }
+.checkout-form {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  grid-template-areas: "contact summary" "delivery summary" "payment summary";
+  gap: 24px clamp(24px, 5vw, 60px); align-items: start;
+}
+.checkout-form > :is(section, aside) { min-width: 0; }
+.checkout-form h2 { font-size: clamp(1.2rem, 2.5vw, 1.45rem); }
+.checkout-form__contact { grid-area: contact; display: grid; gap: 8px; overflow-wrap: anywhere; }
+.checkout-form__delivery { grid-area: delivery; padding-top: 20px; border-top: 1px solid var(--line); }
+.checkout-address { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px 12px; }
+.checkout-address > label { grid-column: 1 / -1; min-width: 0; }
+.checkout-address > label:has(input[name="postalCode"]) { grid-column: 1; }
+.checkout-address > label:has(input[name="city"]) { grid-column: 2; }
+.checkout-form__contact p, .checkout-form__payment > p { color: var(--ink-soft); font-size: .9rem; }
 .checkout-form .account-form label { gap: 4px; font-size: .9rem; font-weight: 600; }
 .checkout-form input:not([type="checkbox"]), .checkout-form select {
   min-height: 44px; font-size: 1rem; font-weight: 400; border-radius: 0;
 }
 .checkout-form select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); background: var(--cream); }
-.checkout-form__payment { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+.checkout-form__payment { grid-area: payment; display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
 .checkout-form__summary {
-  display: grid; gap: 14px; padding: clamp(14px, 3vw, 25px); background: var(--cream-2); border: 1px solid var(--line);
+  grid-area: summary; position: sticky; top: 20px; display: grid; gap: 14px;
+  padding: clamp(14px, 3vw, 25px); background: var(--cream-2); border: 1px solid var(--line);
 }
-.checkout-form__summary .btn { width: 100%; border-radius: 0; }
-.checkout-form__summary .account-link { justify-self: center; text-align: center; font-size: .83rem; }
+.checkout-form__payment .btn { width: 100%; border-radius: 0; }
+.checkout-form__payment .account-link { justify-self: center; text-align: center; font-size: .83rem; }
 .checkout-items li {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 9px;
   align-items: center; padding-block: 8px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere;
@@ -947,6 +958,8 @@ body:has(.store-loader) { overflow: hidden; }
 :where(a, button, select, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 @media (max-width: 670px) {
   .policy-layout, .journey-scene, .checkout-form { grid-template-columns: minmax(0, 1fr); }
+  .checkout-form { grid-template-areas: "contact" "delivery" "summary" "payment"; }
+  .checkout-form__summary { position: static; }
   .journey-scene__drawing { max-width: 23rem; justify-self: center; }
   .order-journey__steps { grid-template-columns: minmax(0, 1fr); }
   .order-journey__steps li { border-top: 0; border-inline-start: 1px solid var(--line); padding: 0 0 15px 14px; }
