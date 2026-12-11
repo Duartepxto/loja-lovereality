@@ -4,9 +4,15 @@
 
 LoveReality is a multilingual streetwear storefront demo. Explore the Autumn 26 catalogue and lookbook, create an account, and use Stripe Checkout in test mode.
 
-[Open the demo](https://loja-lovereality.vercel.app/pt) · [Architecture and audit](LOVEREALITY_AUDITORIA.md) · [Project status](LOVEREALITY_STATUS.md)
+[Open the demo](https://loja-lovereality.vercel.app/pt) · [Architecture and audit](LOVEREALITY_AUDITORIA.md) · [Project status](LOVEREALITY_STATUS.md) · [Verification checklist](LOVEREALITY_TAREFAS.md)
 
 [Mobile interface review guide](docs/guia-ui-mobile.md)
+
+## Demo status
+
+- `main` contains the complete demo and is the branch deployed by Vercel.
+- The public checkout requires an account. A completed Stripe test payment, its order history entry, and the cancellation and stock release of another order were verified on desktop.
+- A complete mobile purchase and a Stripe card decline remain on the verification checklist. The online owner account, Google sign-in and transactional email are optional setup for the demo.
 
 | Area | Stack |
 | --- | --- |

@@ -32,7 +32,7 @@ A [demo pública](https://loja-lovereality.vercel.app/pt) oferece registo, iníc
 1. [x] **Integrar Stripe Checkout em sandbox com conta obrigatória.** O servidor calcula preços e portes, reserva stock e valida a assinatura dos eventos. A encomenda fica paga no evento de confirmação. A expiração ou o cancelamento devolvem o stock. [Stripe Checkout](https://docs.stripe.com/checkout/fulfillment?ui=full-page) · [Chaves de teste](https://docs.stripe.com/keys)
 2. [x] **Preparar MySQL para a demo com encomendas.** A base na Railway tem sete migrações, catálogo fictício e medidas. As quatro ligações da Vercel têm permissões distintas e usam TLS. O webhook está ativo em modo de teste.
 3. [x] **Testar uma compra completa no link partilhável.** Verificados o bloqueio para visitantes sem sessão, o registo, a compra com o cartão oficial de teste da Stripe, o histórico, o cancelamento e a reposição do stock. A repetição do webhook foi verificada em ambiente local.
-4. [ ] **Ampliar a cobertura do teste público.** Verificar um cartão recusado no Stripe, repetir a compra em mobile e percorrer os estados vazios em PT, EN e ES.
+4. [ ] **Ampliar a cobertura do teste público.** Verificar um cartão recusado no Stripe, repetir a compra completa em mobile e percorrer os estados vazios em PT, EN e ES. O layout do checkout, o recálculo de portes e a navegação do carrinho já foram verificados em ecrãs móveis.
 
 ## Depois da demo com Stripe
 
